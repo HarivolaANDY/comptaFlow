@@ -1,0 +1,77 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --color-primary: #f59e0b; /* amber-500 - mustard accent */
+    --color-primary-dark: #d97706; /* amber-600 */
+    --color-secondary: #fb923c; /* orange-400 - soft orange accent */
+    --color-secondary-dark: #ea580c; /* orange-600 */
+    --color-background: #111827; /* gray-900 - dark background */
+    --color-surface: #1f2937; /* gray-800 - surface */
+    --color-surface-light: #374151; /* gray-700 - lighter surface */
+    --color-text: #f9fafb; /* gray-50 - primary text */
+    --color-text-secondary: #d1d5db; /* gray-300 - secondary text */
+    --color-text-muted: #9ca3af; /* gray-400 - muted text */
+    --color-border: #4b5563; /* gray-600 - borders */
+    --color-success: #10b981; /* emerald-500 */
+    --color-warning: #f59e0b; /* amber-500 */
+    --color-error: #ef4444; /* red-500 */
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-text);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+  }
+
+  /* Custom scrollbar for dark theme */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: var(--color-surface);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-surface-light);
+    border-radius: 4px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--color-border);
+  }
+}
+
+@layer components {
+  .btn-primary {
+    @apply bg-amber-500 hover:bg-amber-600 text-gray-900 font-medium px-4 py-2 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 focus:ring-offset-gray-900;
+  }
+
+  .btn-secondary {
+    @apply bg-gray-700 hover:bg-gray-600 text-gray-100 font-medium px-4 py-2 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2 focus:ring-offset-gray-900;
+  }
+
+  .btn-danger {
+    @apply bg-red-600 hover:bg-red-700 text-white font-medium px-4 py-2 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 focus:ring-offset-gray-900;
+  }
+
+  .input-field {
+    @apply bg-gray-800 border-gray-600 text-gray-100 placeholder-gray-400 focus:border-amber-500 focus:ring-amber-500 rounded-lg;
+  }
+
+  .card {
+    @apply bg-gray-800 border border-gray-700 rounded-lg shadow-lg;
+  }
+
+  .table-header {
+    @apply bg-gray-700 text-gray-200 font-medium;
+  }
+
+  .table-row {
+    @apply bg-gray-800 hover:bg-gray-700 border-gray-700;
+  }
+}

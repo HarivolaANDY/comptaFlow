@@ -1,0 +1,140 @@
+[
+  {
+    "id": "entry-1",
+    "date": "2025-01-15",
+    "reference": "FAC001",
+    "numeroEcriture": "ECR001",
+    "libelle": "Vente de marchandises",
+    "nature": "Opération de vente",
+    "lines": [
+      {
+        "id": "line-1",
+        "accountId": "acc-4",
+        "accountNumber": "411000",
+        "accountName": "Clients",
+        "debit": 12000,
+        "calculatedAmount": 10000,
+        "percentage": 120,
+        "nature": "Créance client"
+      },
+      {
+        "id": "line-2",
+        "accountId": "acc-9",
+        "accountNumber": "707000",
+        "accountName": "Ventes de marchandises",
+        "credit": 10000,
+        "calculatedAmount": 10000,
+        "percentage": 100,
+        "nature": "Chiffre d'affaires"
+      },
+      {
+        "id": "line-3",
+        "accountId": "acc-10",
+        "accountNumber": "445571",
+        "accountName": "TVA collectée",
+        "credit": 2000,
+        "calculatedAmount": 10000,
+        "percentage": 20,
+        "nature": "TVA sur vente"
+      }
+    ],
+    "createdAt": "2025-01-15T10:30:00Z",
+    "updatedAt": "2025-01-15T10:30:00Z"
+  },
+  {
+    "id": "entry-2",
+    "date": "2025-01-15",
+    "reference": "ACH001",
+    "numeroEcriture": "ECR002",
+    "libelle": "Achat de marchandises",
+    "nature": "Opération d'achat",
+    "lines": [
+      {
+        "id": "line-4",
+        "accountId": "acc-8",
+        "accountNumber": "607000",
+        "accountName": "Achats de marchandises",
+        "debit": 5000,
+        "calculatedAmount": 5000,
+        "percentage": 100,
+        "nature": "Achat stock"
+      },
+      {
+        "id": "line-5",
+        "accountId": "acc-11",
+        "accountNumber": "445662",
+        "accountName": "TVA déductible",
+        "debit": 1000,
+        "calculatedAmount": 5000,
+        "percentage": 20,
+        "nature": "TVA récupérable"
+      },
+      {
+        "id": "line-6",
+        "accountId": "acc-5",
+        "accountNumber": "401000",
+        "accountName": "Fournisseurs",
+        "credit": 6000,
+        "calculatedAmount": 6000,
+        "percentage": 100,
+        "nature": "Dette fournisseur"
+      }
+    ],
+    "createdAt": "2025-01-15T14:20:00Z",
+    "updatedAt": "2025-01-15T14:20:00Z"
+  },
+  {
+    "id": "entry-3",
+    "date": "2025-01-16",
+    "reference": "REG001",
+    "numeroEcriture": "ECR003",
+    "libelle": "Règlement client",
+    "nature": "Opération de règlement",
+    "lines": [
+      {
+        "id": "line-7",
+        "accountId": "acc-6",
+        "accountNumber": "512000",
+        "accountName": "Banque",
+        "debit": 6000,
+        "calculatedAmount": 10000,
+        "percentage": 60,
+        "nature": "Encaissement banque",
+        "allocations": [
+          {
+            "targetAccountId": "acc-6",
+            "percent": 70,
+            "amount": 4200
+          },
+          {
+            "targetAccountId": "acc-7",
+            "percent": 30,
+            "amount": 1800
+          }
+        ]
+      },
+      {
+        "id": "line-8",
+        "accountId": "acc-7",
+        "accountNumber": "530000",
+        "accountName": "Caisse",
+        "debit": 6000,
+        "calculatedAmount": 10000,
+        "percentage": 60,
+        "nature": "Encaissement caisse"
+      },
+      {
+        "id": "line-9",
+        "accountId": "acc-4",
+        "accountNumber": "411000",
+        "accountName": "Clients",
+        "credit": 12000,
+        "calculatedAmount": 12000,
+        "percentage": 100,
+        "nature": "Règlement client"
+      }
+    ],
+    "createdAt": "2025-01-16T09:15:00Z",
+    "updatedAt": "2025-01-16T09:15:00Z"
+  }
+]
