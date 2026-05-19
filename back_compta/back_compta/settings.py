@@ -16,7 +16,7 @@ import os
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
-load_dotenv()
+load_dotenv() # charge le .env
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
@@ -91,11 +91,14 @@ WSGI_APPLICATION = 'back_compta.wsgi.application'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.postgresql',
-        'NAME': 'compta', # Nom de la base PostgreSQL
-        'USER': 'postgres',    # À adapter selon votre config
-        'PASSWORD': 'andri1819',# À adapter selon votre config
+        'NAME': 'compta',
+        'USER': 'compta_user',
+        'PASSWORD': 'compta_password',
         'HOST': 'localhost',
         'PORT': '5432',
+        'OPTIONS': {
+            'client_encoding': 'UTF8',# règle le problème d'encodage avec windows
+        }
     }
 }
 
@@ -136,13 +139,6 @@ USE_TZ = True
 
 STATIC_URL = 'static/'
 
-# Configuration CORS pour autoriser le front-end React
-CORS_ALLOW_ALL_ORIGINS = True  # À restreindre en production
-# Exemple pour autoriser seulement localhost:3000
-# CORS_ALLOWED_ORIGINS = [
-#     'http://localhost:3000',
-#     'http://localhost:5173',
-# ]
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
@@ -184,11 +180,21 @@ SIMPLE_JWT = {
 CORS_ALLOW_CREDENTIALS = True
 CORS_ALLOWED_ORIGINS = [
     'http://localhost:5173',
+    'http://127.0.0.1:5173',
+]
+
+CORS_ALLOW_METHODS = [
+    'GET',
+    'POST',
+    'PUT',
+    'PATCH',
+    'DELETE',
+    'OPTIONS',
 ]
 
 # Note: in dev you may prefer CORS_ALLOW_ALL_ORIGINS = True, but that
 # doesn't allow credentials to be sent by browsers. Use the explicit
 # whitelist above when using cookies for auth.
 
-# API Gemini pour chatbot
+# API Gemini pour chatbot, récupere la clé gemini dans .env
 GEMINI_API_KEY=os.getenv('GOOGLE_API_KEY')
