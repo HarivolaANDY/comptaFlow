@@ -1,0 +1,134 @@
+[
+  {
+    "id": "acc-1",
+    "numero": "101000",
+    "intitule": "Capital social",
+    "classe": 1,
+    "type": "Passif",
+    "nature": "Capital",
+    "soldeInitial": 100000,
+    "createdAt": "2025-01-01T00:00:00Z",
+    "updatedAt": "2025-01-01T00:00:00Z"
+  },
+  {
+    "id": "acc-2",
+    "numero": "211000",
+    "intitule": "Terrains",
+    "classe": 2,
+    "type": "Actif",
+    "nature": "Immobilisation",
+    "soldeInitial": 80000,
+    "createdAt": "2025-01-01T00:00:00Z",
+    "updatedAt": "2025-01-01T00:00:00Z"
+  },
+  {
+    "id": "acc-3",
+    "numero": "213000",
+    "intitule": "Constructions",
+    "classe": 2,
+    "type": "Actif",
+    "nature": "Immobilisation",
+    "soldeInitial": 120000,
+    "createdAt": "2025-01-01T00:00:00Z",
+    "updatedAt": "2025-01-01T00:00:00Z"
+  },
+  {
+    "id": "acc-4",
+    "numero": "411000",
+    "intitule": "Clients",
+    "classe": 4,
+    "type": "Actif",
+    "nature": "Créance",
+    "soldeInitial": 25000,
+    "createdAt": "2025-01-01T00:00:00Z",
+    "updatedAt": "2025-01-01T00:00:00Z"
+  },
+  {
+    "id": "acc-5",
+    "numero": "401000",
+    "intitule": "Fournisseurs",
+    "classe": 4,
+    "type": "Passif",
+    "nature": "Dette",
+    "soldeInitial": 15000,
+    "createdAt": "2025-01-01T00:00:00Z",
+    "updatedAt": "2025-01-01T00:00:00Z"
+  },
+  {
+    "id": "acc-6",
+    "numero": "512000",
+    "intitule": "Banque",
+    "classe": 5,
+    "type": "Actif",
+    "nature": "Trésorerie",
+    "soldeInitial": 50000,
+    "createdAt": "2025-01-01T00:00:00Z",
+    "updatedAt": "2025-01-01T00:00:00Z"
+  },
+  {
+    "id": "acc-7",
+    "numero": "530000",
+    "intitule": "Caisse",
+    "classe": 5,
+    "type": "Actif",
+    "nature": "Trésorerie",
+    "soldeInitial": 5000,
+    "createdAt": "2025-01-01T00:00:00Z",
+    "updatedAt": "2025-01-01T00:00:00Z"
+  },
+  {
+    "id": "acc-8",
+    "numero": "607000",
+    "intitule": "Achats de marchandises",
+    "classe": 6,
+    "type": "Charge",
+    "nature": "Achat",
+    "soldeInitial": 0,
+    "createdAt": "2025-01-01T00:00:00Z",
+    "updatedAt": "2025-01-01T00:00:00Z"
+  },
+  {
+    "id": "acc-9",
+    "numero": "707000",
+    "intitule": "Ventes de marchandises",
+    "classe": 7,
+    "type": "Produit",
+    "nature": "Vente",
+    "soldeInitial": 0,
+    "createdAt": "2025-01-01T00:00:00Z",
+    "updatedAt": "2025-01-01T00:00:00Z"
+  },
+  {
+    "id": "acc-10",
+    "numero": "445571",
+    "intitule": "TVA collectée",
+    "classe": 4,
+    "type": "TVA",
+    "nature": "TVA",
+    "soldeInitial": 0,
+    "createdAt": "2025-01-01T00:00:00Z",
+    "updatedAt": "2025-01-01T00:00:00Z"
+  },
+  {
+    "id": "acc-11",
+    "numero": "445662",
+    "intitule": "TVA déductible",
+    "classe": 4,
+    "type": "TVA",
+    "nature": "TVA",
+    "soldeInitial": 0,
+    "createdAt": "2025-01-01T00:00:00Z",
+    "updatedAt": "2025-01-01T00:00:00Z"
+  },
+  {
+    "id": "acc-12",
+    "numero": "622600",
+    "intitule": "Honoraires",
+    "classe": 6,
+    "type": "Charge",
+    "nature": "Service",
+    "soldeInitial": 0,
+    "createdAt": "2025-01-01T00:00:00Z",
+    "updatedAt": "2025-01-01T00:00:00Z"
+  }
+]
