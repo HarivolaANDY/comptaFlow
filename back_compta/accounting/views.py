@@ -65,12 +65,11 @@ def entry_list(request, pk=None):
         return Response(serializer.data)
 
     elif request.method == 'POST':
-        # Données directement passées au serializer
+        # Données directement passées au serializer (l'owner est géré dans le serializer via le context)
         serializer = JournalEntrySerializer(data=request.data, context={'request': request})
 
         if serializer.is_valid():
-            owner = request.user if request.user.is_authenticated else None
-            serializer.save(owner=owner)
+            serializer.save()
             return Response(serializer.data, status=status.HTTP_201_CREATED)
 
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)

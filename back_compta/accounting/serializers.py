@@ -34,7 +34,7 @@ class JournalEntrySerializer(serializers.ModelSerializer):
         # Pass the request user down to the service to ensure created objects are owned by the user
         user = None
         request = self.context.get('request') if hasattr(self, 'context') else None
-        if request is not None:
+        if request is not None and request.user.is_authenticated:
             user = request.user
 
         return create_journal_entry(validated_data, user)
@@ -43,7 +43,7 @@ class JournalEntrySerializer(serializers.ModelSerializer):
         # Pass the request user so updates validate ownership
         user = None
         request = self.context.get('request') if hasattr(self, 'context') else None
-        if request is not None:
+        if request is not None and request.user.is_authenticated:
             user = request.user
 
         return update_journal_entry(instance, validated_data, user)
