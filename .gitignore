@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # OS files
 .DS_Store
 Thumbs.db
@@ -8,11 +9,17 @@ db.sqlite3-journal
 .vscode/
 *.swp
 *.swo
+=======
+# ============================================
+# DJANGO
+# ============================================
+>>>>>>> autre/main
 
 # Python
 __pycache__/
 *.py[cod]
 *$py.class
+<<<<<<< HEAD
 venv/
 env/
 .env
@@ -34,3 +41,140 @@ out/
 # Project specific ignores
 file_list.txt
 Projet/
+=======
+*.so
+.Python
+
+# Environnements virtuels
+venv/
+env/
+ENV/
+.venv/
+
+# Django
+*.log
+local_settings.py
+db.sqlite3
+db.sqlite3-journal
+*.pot
+*.pyc
+
+# Médias et fichiers statiques collectés
+media/
+staticfiles/
+static/
+
+# Fichiers de migration (optionnel — certains préfèrent les garder)
+# */migrations/*.py
+# !*/migrations/__init__.py
+
+# Fichiers de cache
+cache/
+*.cache
+
+# Coverage & tests
+htmlcov/
+.coverage
+.coverage.*
+coverage.xml
+*.cover
+.pytest_cache/
+
+# ============================================
+# REACT / NODE
+# ============================================
+
+# Dépendances
+node_modules/
+.pnp
+.pnp.js
+
+# Builds
+build/
+dist/
+*.tgz
+
+# Fichiers d'environnement React
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# Cache
+.eslintcache
+.parcel-cache
+.cache/
+
+# ============================================
+# ENVIRONNEMENT & SECRETS
+# ============================================
+
+.env
+.env.*
+!.env.example
+secrets.json
+config.json
+
+# ============================================
+# IDE & ÉDITEURS
+# ============================================
+
+# VS Code
+.vscode/
+*.code-workspace
+
+# PyCharm / IntelliJ
+.idea/
+*.iml
+*.iws
+out/
+
+# Sublime Text
+*.sublime-project
+*.sublime-workspace
+
+# ============================================
+# SYSTÈMES D'EXPLOITATION
+# ============================================
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# Linux
+*~
+.nfs*
+
+# ============================================
+# DIVERS
+# ============================================
+
+# Fichiers temporaires
+*.tmp
+*.temp
+*.swp
+*.swo
+*~
+
+# Docker (si utilisé)
+# docker-compose.override.yml
+
+# Celery
+celerybeat-schedule
+celerybeat.pid
+>>>>>>> autre/main

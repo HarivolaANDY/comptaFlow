@@ -88,6 +88,7 @@ WSGI_APPLICATION = 'back_compta.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
+<<<<<<< HEAD
 #DATABASES = {
     #'default': {
         #'ENGINE': 'django.db.backends.postgresql',
@@ -106,6 +107,19 @@ DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
         'NAME': BASE_DIR / 'db.sqlite3',
+=======
+DATABASES = {
+    'default': {
+        'ENGINE': 'django.db.backends.postgresql',
+        'NAME': 'compta',
+        'USER': 'compta_user',
+        'PASSWORD': 'compta_password',
+        'HOST': 'localhost',
+        'PORT': '5432',
+        'OPTIONS': {
+            'client_encoding': 'UTF8',# règle le problème d'encodage avec windows
+        }
+>>>>>>> autre/main
     }
 }
 

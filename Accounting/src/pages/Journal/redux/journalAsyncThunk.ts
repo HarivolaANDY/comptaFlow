@@ -99,6 +99,7 @@ export const createEntry = createAsyncThunk(
     { rejectWithValue }
   ) => {
     try {
+<<<<<<< HEAD
       console.log("[API] 📤 Données envoyées:", entryData);
       
       const response = await api.post(ENTRIES_ENDPOINT, entryData);
@@ -119,6 +120,20 @@ export const createEntry = createAsyncThunk(
       alert(`❌ ERREUR:\n${errorMsg}`);
       
       return rejectWithValue(errorMsg);
+=======
+      if (process.env.NODE_ENV === "development") {
+        console.log("[API] POST Entry Data:", entryData);
+      }
+      const response = await api.post(ENTRIES_ENDPOINT, entryData);
+      // Normalize single entry
+      return normalizeApiEntry(response.data);
+    } catch (error: any) {
+      console.error("Error creating entry:", error);
+      return rejectWithValue(
+        error.response?.data?.message ||
+          "Erreur lors de la création de l'écriture"
+      );
+>>>>>>> autre/main
     }
   }
 );

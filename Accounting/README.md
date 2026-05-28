@@ -1,3 +1,7 @@
+<<<<<<< HEAD
+=======
+<<<<<<< HEAD
+>>>>>>> autre/main
 # Template Application Comptable - React TypeScript
 
 Une application comptable complète développée en React + TypeScript + TailwindCSS, conçue pour être facilement adaptable avec un backend.
@@ -215,3 +219,9 @@ Pour vérifier l'intégrité des calculs :
 ## 📄 Licence
 
 Ce template est fourni à des fins éducatives et de développement. Adaptez selon vos besoins spécifiques.
+<<<<<<< HEAD
+=======
+=======
+# Comptabilit-
+>>>>>>> e5b50f27b34a2cf83d07fd4fa62301d6372524f0
+>>>>>>> autre/main
