@@ -3,6 +3,8 @@ from rest_framework.response import Response
 from rest_framework import status
 from django.shortcuts import get_object_or_404
 from django.db import transaction
+import re
+import pdfplumber
 
 from users.models import User
 
@@ -103,30 +105,51 @@ def entry_list(request, pk=None):
 # IMPORT PCG
 # =========================
 @api_view(['POST'])
-def import_pcg(request, pk):
+def import_pcg(request):
 
-    owner = get_object_or_404(User, pk=pk)
+    # --- Branche PDF ---
+    pdf_file = request.FILES.get('file')
+    if pdf_file and pdf_file.name.lower().endswith('.pdf'):
+        try:
+            accounts_data = _parse_pcg_pdf(pdf_file)
+        except Exception as e:
+            return Response({'detail': f'Erreur parsing PDF : {e}'}, status=400)
 
+        to_create = [
+            Account(
+                owner=None,
+                numero=item['numero'],
+                intitule=item['intitule'],
+                classe=item['classe'],
+                type=item['type'],
+                nature=None,
+                soldeInitial=0,
+            )
+            for item in accounts_data
+        ]
+
+        with transaction.atomic():
+            Account.objects.bulk_create(to_create)
+
+        return Response({'created': len(to_create)})
+
+    # --- Branche JSON ---
     data = request.data
     if not data:
         return Response({'detail': 'No data provided'}, status=400)
-
     if isinstance(data, dict):
         data = data.get('items') or data.get('pcg') or [data]
-
     if not isinstance(data, list):
         return Response({'detail': 'Expected list'}, status=400)
 
     to_create = []
-
     for item in data:
         numero = item.get('numero')
         if not numero:
             continue
-
         to_create.append(
             Account(
-                owner=owner,
+                owner=None,
                 numero=numero,
                 intitule=item.get('intitule', ''),
                 classe=item.get('classe') or 0,
@@ -139,8 +162,61 @@ def import_pcg(request, pk):
     with transaction.atomic():
         Account.objects.bulk_create(to_create)
 
-    return Response({"created": len(to_create)})
+    return Response({'created': len(to_create)})
 
+
+def _parse_pcg_pdf(file_obj) -> list[dict]:
+    TYPE_MAP = {
+        '1': 'Passif',
+        '2': 'Actif',
+        '3': 'Actif',
+        '4': 'Actif/Passif',
+        '5': 'Actif',
+        '6': 'Charge',
+        '7': 'Produit',
+    }
+
+    accounts = []
+    seen = set()
+
+    with pdfplumber.open(file_obj) as pdf:
+        full_text = "\n".join(page.extract_text() or "" for page in pdf.pages)
+
+    for line in full_text.split('\n'):
+        line = line.strip()
+        if not line:
+            continue
+
+        # Compte à 2 chiffres
+        m = re.match(r'^(\d{2})\s+(.+)$', line)
+        if m:
+            code, label = m.group(1), m.group(2).strip()
+            if code not in seen and 'Plan Comptable' not in label and 'Organisation' not in label:
+                seen.add(code)
+                accounts.append({
+                    'numero': code,
+                    'intitule': label,
+                    'classe': int(code[0]),
+                    'type': TYPE_MAP.get(code[0], 'Autre'),
+                })
+            continue
+
+        # Compte à 3 chiffres
+        m = re.match(r'^(\d{3})\s+(.+)$', line)
+        if m:
+            code, label = m.group(1), m.group(2).strip()
+            if code not in seen and 'Plan Comptable' not in label and 'Organisation' not in label:
+                seen.add(code)
+                accounts.append({
+                    'numero': code,
+                    'intitule': label,
+                    'classe': int(code[0]),
+                    'type': TYPE_MAP.get(code[0], 'Autre'),
+                })
+
+    if not accounts:
+        raise ValueError("Aucun compte trouvé dans le PDF.")
+    return accounts
 
 # =========================
 # IMPORT EXCEL

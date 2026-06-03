@@ -1,0 +1,1286 @@
+[
+  {
+    "code": "1",
+    "label": "CLASSE 1 - COMPTES DE CAPITAUX",
+    "type": "class",
+    "parent": null
+  },
+  {
+    "code": "10",
+    "label": "Capital, réserves et assimilés",
+    "type": "account",
+    "parent": "1"
+  },
+  {
+    "code": "101",
+    "label": "Capital",
+    "type": "account",
+    "parent": "10"
+  },
+  {
+    "code": "104",
+    "label": "Primes liées au capital social",
+    "type": "account",
+    "parent": "10"
+  },
+  {
+    "code": "105",
+    "label": "Ecart d'évaluation",
+    "type": "account",
+    "parent": "10"
+  },
+  {
+    "code": "106",
+    "label": "Réserves",
+    "type": "account",
+    "parent": "10"
+  },
+  {
+    "code": "107",
+    "label": "Ecart d'équivalence",
+    "type": "account",
+    "parent": "10"
+  },
+  {
+    "code": "108",
+    "label": "Compte de l'exploitant",
+    "type": "account",
+    "parent": "10"
+  },
+  {
+    "code": "109",
+    "label": "Actionnaires, capital souscrit non appelé",
+    "type": "account",
+    "parent": "10"
+  },
+  {
+    "code": "11",
+    "label": "Report à nouveau",
+    "type": "account",
+    "parent": "1"
+  },
+  {
+    "code": "110",
+    "label": "Report à nouveau solde créditeur",
+    "type": "account",
+    "parent": "11"
+  },
+  {
+    "code": "119",
+    "label": "Report à nouveau solde débiteur",
+    "type": "account",
+    "parent": "11"
+  },
+  {
+    "code": "12",
+    "label": "Résultat de l'exercice",
+    "type": "account",
+    "parent": "1"
+  },
+  {
+    "code": "13",
+    "label": "Produits et charges différés - hors cycle d'exploitation",
+    "type": "account",
+    "parent": "1"
+  },
+  {
+    "code": "131",
+    "label": "Subventions d'équipement",
+    "type": "account",
+    "parent": "13"
+  },
+  {
+    "code": "132",
+    "label": "Autres subventions d'investissement",
+    "type": "account",
+    "parent": "13"
+  },
+  {
+    "code": "133",
+    "label": "Impôts différés actif",
+    "type": "account",
+    "parent": "13"
+  },
+  {
+    "code": "134",
+    "label": "Impôts différés passif",
+    "type": "account",
+    "parent": "13"
+  },
+  {
+    "code": "138",
+    "label": "Autres produits et charges différés",
+    "type": "account",
+    "parent": "13"
+  },
+  {
+    "code": "14",
+    "label": "(Disponible)",
+    "type": "account",
+    "parent": "1"
+  },
+  {
+    "code": "15",
+    "label": "Provisions pour charges - passifs non courants",
+    "type": "account",
+    "parent": "1"
+  },
+  {
+    "code": "16",
+    "label": "Emprunts et dettes assimilés",
+    "type": "account",
+    "parent": "1"
+  },
+  {
+    "code": "161",
+    "label": "Emprunts obligataires convertibles",
+    "type": "account",
+    "parent": "16"
+  },
+  {
+    "code": "163",
+    "label": "Autres emprunts obligataires",
+    "type": "account",
+    "parent": "16"
+  },
+  {
+    "code": "164",
+    "label": "Emprunts auprès des établissements de crédit",
+    "type": "account",
+    "parent": "16"
+  },
+  {
+    "code": "165",
+    "label": "Dépôts et cautionnements reçus",
+    "type": "account",
+    "parent": "16"
+  },
+  {
+    "code": "17",
+    "label": "Dettes rattachées à des participations",
+    "type": "account",
+    "parent": "1"
+  },
+  {
+    "code": "171",
+    "label": "Dettes rattachées à des participations groupe",
+    "type": "account",
+    "parent": "17"
+  },
+  {
+    "code": "172",
+    "label": "Dettes rattachées à des participations hors groupe",
+    "type": "account",
+    "parent": "17"
+  },
+  {
+    "code": "173",
+    "label": "Dettes rattachées à des sociétés en participation",
+    "type": "account",
+    "parent": "17"
+  },
+  {
+    "code": "178",
+    "label": "Autres dettes rattachés à des participations",
+    "type": "account",
+    "parent": "17"
+  },
+  {
+    "code": "18",
+    "label": "Comptes de liaison des établissements et sociétés en",
+    "type": "account",
+    "parent": "1"
+  },
+  {
+    "code": "19",
+    "label": "(disponible)",
+    "type": "account",
+    "parent": "1"
+  },
+  {
+    "code": "2",
+    "label": "CLASSE 2 - COMPTES D'IMMOBILISATIONS",
+    "type": "class",
+    "parent": null
+  },
+  {
+    "code": "20",
+    "label": "Immobilisations incorporelles",
+    "type": "account",
+    "parent": "2"
+  },
+  {
+    "code": "203",
+    "label": "Frais de développement immobilisables",
+    "type": "account",
+    "parent": "20"
+  },
+  {
+    "code": "204",
+    "label": "Logiciels informatiques et assimilés",
+    "type": "account",
+    "parent": "20"
+  },
+  {
+    "code": "205",
+    "label": "Concessions et droits similaires, brevets, licences, marques",
+    "type": "account",
+    "parent": "20"
+  },
+  {
+    "code": "207",
+    "label": "Fonds commercial",
+    "type": "account",
+    "parent": "20"
+  },
+  {
+    "code": "208",
+    "label": "Autres immobilisations incorporelles",
+    "type": "account",
+    "parent": "20"
+  },
+  {
+    "code": "21",
+    "label": "Immobilisations corporelles",
+    "type": "account",
+    "parent": "2"
+  },
+  {
+    "code": "211",
+    "label": "Terrains",
+    "type": "account",
+    "parent": "21"
+  },
+  {
+    "code": "212",
+    "label": "Agencements et aménagements de terrain",
+    "type": "account",
+    "parent": "21"
+  },
+  {
+    "code": "213",
+    "label": "Constructions",
+    "type": "account",
+    "parent": "21"
+  },
+  {
+    "code": "215",
+    "label": "Installations techniques",
+    "type": "account",
+    "parent": "21"
+  },
+  {
+    "code": "218",
+    "label": "Autres immobilisations corporelles",
+    "type": "account",
+    "parent": "21"
+  },
+  {
+    "code": "22",
+    "label": "Immobilisations mises en concession",
+    "type": "account",
+    "parent": "2"
+  },
+  {
+    "code": "221",
+    "label": "Terrains en concession",
+    "type": "account",
+    "parent": "22"
+  },
+  {
+    "code": "222",
+    "label": "Agencements et aménagements de terrain en concession",
+    "type": "account",
+    "parent": "22"
+  },
+  {
+    "code": "223",
+    "label": "Constructions en concession",
+    "type": "account",
+    "parent": "22"
+  },
+  {
+    "code": "225",
+    "label": "Installations techniques en concession",
+    "type": "account",
+    "parent": "22"
+  },
+  {
+    "code": "228",
+    "label": "Autres immobilisations corporelles en concession",
+    "type": "account",
+    "parent": "22"
+  },
+  {
+    "code": "229",
+    "label": "Droits du concédant",
+    "type": "account",
+    "parent": "22"
+  },
+  {
+    "code": "23",
+    "label": "Immobilisations en cours",
+    "type": "account",
+    "parent": "2"
+  },
+  {
+    "code": "24",
+    "label": "(disponible)",
+    "type": "account",
+    "parent": "2"
+  },
+  {
+    "code": "25",
+    "label": "(disponible)",
+    "type": "account",
+    "parent": "2"
+  },
+  {
+    "code": "26",
+    "label": "Participations et créances rattachées à des participations",
+    "type": "account",
+    "parent": "2"
+  },
+  {
+    "code": "261",
+    "label": "Titres de participation",
+    "type": "account",
+    "parent": "26"
+  },
+  {
+    "code": "262",
+    "label": "Autres formes de participations",
+    "type": "account",
+    "parent": "26"
+  },
+  {
+    "code": "265",
+    "label": "Titres de participation évalués par équivalence",
+    "type": "account",
+    "parent": "26"
+  },
+  {
+    "code": "266",
+    "label": "Créances rattachées à des participations groupe",
+    "type": "account",
+    "parent": "26"
+  },
+  {
+    "code": "267",
+    "label": "Créances rattachées à des participations hors groupe",
+    "type": "account",
+    "parent": "26"
+  },
+  {
+    "code": "268",
+    "label": "Créances rattachées à des sociétés en participation",
+    "type": "account",
+    "parent": "26"
+  },
+  {
+    "code": "269",
+    "label": "Versements restant à effectuer sur titres de participation non",
+    "type": "account",
+    "parent": "26"
+  },
+  {
+    "code": "27",
+    "label": "Autres immobilisations financières",
+    "type": "account",
+    "parent": "2"
+  },
+  {
+    "code": "28",
+    "label": "Amortissement des immobilisations",
+    "type": "account",
+    "parent": "2"
+  },
+  {
+    "code": "29",
+    "label": "Pertes de valeur sur immobilisations",
+    "type": "account",
+    "parent": "2"
+  },
+  {
+    "code": "3",
+    "label": "CLASSE 3 - COMPTES DE STOCKS ET EN-COURS",
+    "type": "class",
+    "parent": null
+  },
+  {
+    "code": "31",
+    "label": "Matières premières et fournitures",
+    "type": "account",
+    "parent": "3"
+  },
+  {
+    "code": "32",
+    "label": "Autres approvisionnements",
+    "type": "account",
+    "parent": "3"
+  },
+  {
+    "code": "33",
+    "label": "En cours de production de biens",
+    "type": "account",
+    "parent": "3"
+  },
+  {
+    "code": "34",
+    "label": "En cours de production de services",
+    "type": "account",
+    "parent": "3"
+  },
+  {
+    "code": "35",
+    "label": "stocks de produits",
+    "type": "account",
+    "parent": "3"
+  },
+  {
+    "code": "36",
+    "label": "(compte disponible)",
+    "type": "account",
+    "parent": "3"
+  },
+  {
+    "code": "37",
+    "label": "Stocks de marchandises",
+    "type": "account",
+    "parent": "3"
+  },
+  {
+    "code": "38",
+    "label": "Stocks à l'extérieur (en cours de route, en dépôt ou en",
+    "type": "account",
+    "parent": "3"
+  },
+  {
+    "code": "39",
+    "label": "Pertes de valeur sur stocks et en cours",
+    "type": "account",
+    "parent": "3"
+  },
+  {
+    "code": "391",
+    "label": "Pertes de valeur Matières premières et fournitures",
+    "type": "account",
+    "parent": "39"
+  },
+  {
+    "code": "392",
+    "label": "Pertes de valeur Autres approvisionnements",
+    "type": "account",
+    "parent": "39"
+  },
+  {
+    "code": "393",
+    "label": "Pertes de valeur En cours de production de biens",
+    "type": "account",
+    "parent": "39"
+  },
+  {
+    "code": "394",
+    "label": "Pertes de valeur En cours de production de services",
+    "type": "account",
+    "parent": "39"
+  },
+  {
+    "code": "395",
+    "label": "Pertes de valeur Stocks de produits",
+    "type": "account",
+    "parent": "39"
+  },
+  {
+    "code": "397",
+    "label": "Pertes de valeur Stocks de marchandises",
+    "type": "account",
+    "parent": "39"
+  },
+  {
+    "code": "398",
+    "label": "Pertes de valeur Stocks à l'extérieur",
+    "type": "account",
+    "parent": "39"
+  },
+  {
+    "code": "4",
+    "label": "CLASSE 4 - COMPTES DE TIERS",
+    "type": "class",
+    "parent": null
+  },
+  {
+    "code": "40",
+    "label": "Fournisseurs et comptes rattachés",
+    "type": "account",
+    "parent": "4"
+  },
+  {
+    "code": "401",
+    "label": "Fournisseurs de biens et services",
+    "type": "account",
+    "parent": "40"
+  },
+  {
+    "code": "403",
+    "label": "Fournisseurs effets à payer",
+    "type": "account",
+    "parent": "40"
+  },
+  {
+    "code": "404",
+    "label": "Fournisseurs d'immobilisations",
+    "type": "account",
+    "parent": "40"
+  },
+  {
+    "code": "405",
+    "label": "Fournisseurs d'immobilisations effets à payer",
+    "type": "account",
+    "parent": "40"
+  },
+  {
+    "code": "408",
+    "label": "Fournisseurs factures non parvenues",
+    "type": "account",
+    "parent": "40"
+  },
+  {
+    "code": "409",
+    "label": "Fournisseurs débiteurs : avances et acomptes, RRR à",
+    "type": "account",
+    "parent": "40"
+  },
+  {
+    "code": "41",
+    "label": "Clients et comptes rattachés",
+    "type": "account",
+    "parent": "4"
+  },
+  {
+    "code": "411",
+    "label": "Clients",
+    "type": "account",
+    "parent": "41"
+  },
+  {
+    "code": "413",
+    "label": "Clients effets à recevoir",
+    "type": "account",
+    "parent": "41"
+  },
+  {
+    "code": "416",
+    "label": "Clients douteux",
+    "type": "account",
+    "parent": "41"
+  },
+  {
+    "code": "417",
+    "label": "Créances sur travaux non encore facturables",
+    "type": "account",
+    "parent": "41"
+  },
+  {
+    "code": "418",
+    "label": "Clients - produits non encore facturés",
+    "type": "account",
+    "parent": "41"
+  },
+  {
+    "code": "419",
+    "label": "Clients créditeurs",
+    "type": "account",
+    "parent": "41"
+  },
+  {
+    "code": "42",
+    "label": "Personnel et comptes rattachés",
+    "type": "account",
+    "parent": "4"
+  },
+  {
+    "code": "421",
+    "label": "Personnel, rémunérations dues",
+    "type": "account",
+    "parent": "42"
+  },
+  {
+    "code": "422",
+    "label": "Fonds sociaux - œuvres sociales",
+    "type": "account",
+    "parent": "42"
+  },
+  {
+    "code": "425",
+    "label": "Personnel, avances et acomptes accordés",
+    "type": "account",
+    "parent": "42"
+  },
+  {
+    "code": "426",
+    "label": "Personnel, dépôts reçus",
+    "type": "account",
+    "parent": "42"
+  },
+  {
+    "code": "427",
+    "label": "Personnel, oppositions",
+    "type": "account",
+    "parent": "42"
+  },
+  {
+    "code": "428",
+    "label": "Personnel, charges à payer et produits à recevoir",
+    "type": "account",
+    "parent": "42"
+  },
+  {
+    "code": "43",
+    "label": "Organismes sociaux et comptes rattachés",
+    "type": "account",
+    "parent": "4"
+  },
+  {
+    "code": "44",
+    "label": "Etat, collectivités publiques, organismes internationaux",
+    "type": "account",
+    "parent": "4"
+  },
+  {
+    "code": "45",
+    "label": "Groupe et Associés",
+    "type": "account",
+    "parent": "4"
+  },
+  {
+    "code": "451",
+    "label": "Opérations Groupe",
+    "type": "account",
+    "parent": "45"
+  },
+  {
+    "code": "455",
+    "label": "Associés - comptes courants",
+    "type": "account",
+    "parent": "45"
+  },
+  {
+    "code": "456",
+    "label": "Associés, opérations sur le capital",
+    "type": "account",
+    "parent": "45"
+  },
+  {
+    "code": "457",
+    "label": "Associés, dividendes à payer",
+    "type": "account",
+    "parent": "45"
+  },
+  {
+    "code": "458",
+    "label": "Associés, opérations faites en commun ou en groupement",
+    "type": "account",
+    "parent": "45"
+  },
+  {
+    "code": "46",
+    "label": "Débiteurs divers et créditeurs divers",
+    "type": "account",
+    "parent": "4"
+  },
+  {
+    "code": "462",
+    "label": "Créances sur cessions d'immobilisations",
+    "type": "account",
+    "parent": "46"
+  },
+  {
+    "code": "464",
+    "label": "Dettes sur acquisitions de valeurs mobilières de placement",
+    "type": "account",
+    "parent": "46"
+  },
+  {
+    "code": "465",
+    "label": "Créances sur cessions de valeurs mobilières de placement",
+    "type": "account",
+    "parent": "46"
+  },
+  {
+    "code": "467",
+    "label": "Autres comptes débiteurs ou créditeurs",
+    "type": "account",
+    "parent": "46"
+  },
+  {
+    "code": "468",
+    "label": "Divers charges à payer ou produits à recevoir",
+    "type": "account",
+    "parent": "46"
+  },
+  {
+    "code": "47",
+    "label": "Comptes transitoires ou d'attente",
+    "type": "account",
+    "parent": "4"
+  },
+  {
+    "code": "48",
+    "label": "Charges ou produits constatés d'avance et provisions",
+    "type": "account",
+    "parent": "4"
+  },
+  {
+    "code": "49",
+    "label": "Pertes de valeur sur comptes de tiers",
+    "type": "account",
+    "parent": "4"
+  },
+  {
+    "code": "5",
+    "label": "CLASSE 5 - COMPTES FINANCIERS",
+    "type": "class",
+    "parent": null
+  },
+  {
+    "code": "50",
+    "label": "Valeurs mobilières de placement",
+    "type": "account",
+    "parent": "5"
+  },
+  {
+    "code": "501",
+    "label": "Part dans des entreprises liées",
+    "type": "account",
+    "parent": "50"
+  },
+  {
+    "code": "503",
+    "label": "Actions",
+    "type": "account",
+    "parent": "50"
+  },
+  {
+    "code": "504",
+    "label": "Autres titres conférant un droit de propriété",
+    "type": "account",
+    "parent": "50"
+  },
+  {
+    "code": "505",
+    "label": "Obligations et bons émis par la société et rachetés par elle",
+    "type": "account",
+    "parent": "50"
+  },
+  {
+    "code": "506",
+    "label": "Obligations",
+    "type": "account",
+    "parent": "50"
+  },
+  {
+    "code": "507",
+    "label": "Bons du trésor et bons de caisse à court terme",
+    "type": "account",
+    "parent": "50"
+  },
+  {
+    "code": "508",
+    "label": "Autres valeurs mobilières de placement et créances",
+    "type": "account",
+    "parent": "50"
+  },
+  {
+    "code": "509",
+    "label": "Versements restant à effectuer sur VMP non libérées",
+    "type": "account",
+    "parent": "50"
+  },
+  {
+    "code": "51",
+    "label": "Banques, établissements financiers et assimilés",
+    "type": "account",
+    "parent": "5"
+  },
+  {
+    "code": "511",
+    "label": "Valeurs à l'encaissement",
+    "type": "account",
+    "parent": "51"
+  },
+  {
+    "code": "512",
+    "label": "Banques comptes courants",
+    "type": "account",
+    "parent": "51"
+  },
+  {
+    "code": "515",
+    "label": "Caisse du Trésor Public et établissements publics",
+    "type": "account",
+    "parent": "51"
+  },
+  {
+    "code": "517",
+    "label": "Autres organismes financiers",
+    "type": "account",
+    "parent": "51"
+  },
+  {
+    "code": "518",
+    "label": "Intérêts courus",
+    "type": "account",
+    "parent": "51"
+  },
+  {
+    "code": "519",
+    "label": "Concours bancaires courants",
+    "type": "account",
+    "parent": "51"
+  },
+  {
+    "code": "52",
+    "label": "Instruments de trésorerie",
+    "type": "account",
+    "parent": "5"
+  },
+  {
+    "code": "53",
+    "label": "Caisse",
+    "type": "account",
+    "parent": "5"
+  },
+  {
+    "code": "54",
+    "label": "Régies d'avances et accréditifs",
+    "type": "account",
+    "parent": "5"
+  },
+  {
+    "code": "55",
+    "label": "(disponible)",
+    "type": "account",
+    "parent": "5"
+  },
+  {
+    "code": "56",
+    "label": "(disponible)",
+    "type": "account",
+    "parent": "5"
+  },
+  {
+    "code": "57",
+    "label": "(disponible)",
+    "type": "account",
+    "parent": "5"
+  },
+  {
+    "code": "58",
+    "label": "Virements internes",
+    "type": "account",
+    "parent": "5"
+  },
+  {
+    "code": "59",
+    "label": "Pertes de valeur sur comptes financiers",
+    "type": "account",
+    "parent": "5"
+  },
+  {
+    "code": "6",
+    "label": "CLASSE 6 : COMPTES DE CHARGE (imputation par nature)",
+    "type": "class",
+    "parent": null
+  },
+  {
+    "code": "60",
+    "label": "Achats consommés",
+    "type": "account",
+    "parent": "6"
+  },
+  {
+    "code": "601",
+    "label": "Matières premières",
+    "type": "account",
+    "parent": "60"
+  },
+  {
+    "code": "602",
+    "label": "Autres approvisionnements",
+    "type": "account",
+    "parent": "60"
+  },
+  {
+    "code": "603",
+    "label": "Variations des stocks",
+    "type": "account",
+    "parent": "60"
+  },
+  {
+    "code": "604",
+    "label": "Achats d'études et de prestations de service",
+    "type": "account",
+    "parent": "60"
+  },
+  {
+    "code": "605",
+    "label": "Achats de matériels, équipements et travaux",
+    "type": "account",
+    "parent": "60"
+  },
+  {
+    "code": "606",
+    "label": "Achats non stockés de matières et fournitures",
+    "type": "account",
+    "parent": "60"
+  },
+  {
+    "code": "607",
+    "label": "Achats de marchandises",
+    "type": "account",
+    "parent": "60"
+  },
+  {
+    "code": "608",
+    "label": "Frais accessoires d'achat",
+    "type": "account",
+    "parent": "60"
+  },
+  {
+    "code": "609",
+    "label": "Rabais, remises, ristournes obtenus sur achats",
+    "type": "account",
+    "parent": "60"
+  },
+  {
+    "code": "61",
+    "label": "SERVICES EXTERIEURS",
+    "type": "account",
+    "parent": "6"
+  },
+  {
+    "code": "611",
+    "label": "Sous-traitance générale",
+    "type": "account",
+    "parent": "61"
+  },
+  {
+    "code": "612",
+    "label": "(disponible)",
+    "type": "account",
+    "parent": "61"
+  },
+  {
+    "code": "613",
+    "label": "Locations",
+    "type": "account",
+    "parent": "61"
+  },
+  {
+    "code": "614",
+    "label": "Charges locatives et charges de copropriété",
+    "type": "account",
+    "parent": "61"
+  },
+  {
+    "code": "615",
+    "label": "Entretien, réparations et maintenance",
+    "type": "account",
+    "parent": "61"
+  },
+  {
+    "code": "616",
+    "label": "Primes d'assurances",
+    "type": "account",
+    "parent": "61"
+  },
+  {
+    "code": "617",
+    "label": "Etudes et recherches",
+    "type": "account",
+    "parent": "61"
+  },
+  {
+    "code": "618",
+    "label": "Documentation et divers",
+    "type": "account",
+    "parent": "61"
+  },
+  {
+    "code": "619",
+    "label": "Rabais, remises, ristournes obtenus sur services extérieurs",
+    "type": "account",
+    "parent": "61"
+  },
+  {
+    "code": "62",
+    "label": "AUTRES SERVICES EXTERIEURS",
+    "type": "account",
+    "parent": "6"
+  },
+  {
+    "code": "621",
+    "label": "Personnel extérieur à l'entreprise",
+    "type": "account",
+    "parent": "62"
+  },
+  {
+    "code": "622",
+    "label": "Rémunérations d'intermédiaires et honoraires",
+    "type": "account",
+    "parent": "62"
+  },
+  {
+    "code": "623",
+    "label": "Publicité, publication, relations publiques",
+    "type": "account",
+    "parent": "62"
+  },
+  {
+    "code": "624",
+    "label": "Transports de biens et transport collectif du personnel",
+    "type": "account",
+    "parent": "62"
+  },
+  {
+    "code": "625",
+    "label": "Déplacements, missions et réceptions",
+    "type": "account",
+    "parent": "62"
+  },
+  {
+    "code": "626",
+    "label": "Frais postaux et de télécommunications",
+    "type": "account",
+    "parent": "62"
+  },
+  {
+    "code": "627",
+    "label": "Services bancaires et assimilés",
+    "type": "account",
+    "parent": "62"
+  },
+  {
+    "code": "628",
+    "label": "Cotisations et divers",
+    "type": "account",
+    "parent": "62"
+  },
+  {
+    "code": "629",
+    "label": "Rabais, remises, ristournes obtenus sur autres services",
+    "type": "account",
+    "parent": "62"
+  },
+  {
+    "code": "63",
+    "label": "IMPOTS, TAXES ET VERSEMENTS ASSIMILES",
+    "type": "account",
+    "parent": "6"
+  },
+  {
+    "code": "64",
+    "label": "CHARGES DE PERSONNEL",
+    "type": "account",
+    "parent": "6"
+  },
+  {
+    "code": "641",
+    "label": "Rémunérations du personnel",
+    "type": "account",
+    "parent": "64"
+  },
+  {
+    "code": "644",
+    "label": "Rémunérations des dirigeants",
+    "type": "account",
+    "parent": "64"
+  },
+  {
+    "code": "645",
+    "label": "Cotisations aux organismes sociaux",
+    "type": "account",
+    "parent": "64"
+  },
+  {
+    "code": "646",
+    "label": "Charges sociales sur rémunérations des dirigeants",
+    "type": "account",
+    "parent": "64"
+  },
+  {
+    "code": "65",
+    "label": "AUTRES CHARGES DES ACTIVITES ORDINAIRES",
+    "type": "account",
+    "parent": "6"
+  },
+  {
+    "code": "66",
+    "label": "CHARGES FINANCIERES",
+    "type": "account",
+    "parent": "6"
+  },
+  {
+    "code": "661",
+    "label": "Charges d'intérêts",
+    "type": "account",
+    "parent": "66"
+  },
+  {
+    "code": "664",
+    "label": "Pertes sur créances liées a des participations",
+    "type": "account",
+    "parent": "66"
+  },
+  {
+    "code": "665",
+    "label": "Moins-values sur titres de placement",
+    "type": "account",
+    "parent": "66"
+  },
+  {
+    "code": "666",
+    "label": "Pertes de change",
+    "type": "account",
+    "parent": "66"
+  },
+  {
+    "code": "667",
+    "label": "Moins-values sur instruments financiers et assimilés",
+    "type": "account",
+    "parent": "66"
+  },
+  {
+    "code": "668",
+    "label": "Autres charges financières",
+    "type": "account",
+    "parent": "66"
+  },
+  {
+    "code": "67",
+    "label": "ELEMENTS EXTRAORDINAIRES (CHARGES)",
+    "type": "account",
+    "parent": "6"
+  },
+  {
+    "code": "68",
+    "label": "DOTATIONS AUX AMORTISSEMENTS, PROVISIONS,",
+    "type": "account",
+    "parent": "6"
+  },
+  {
+    "code": "69",
+    "label": "IMPOTS SUR LES BENEFICES",
+    "type": "account",
+    "parent": "6"
+  },
+  {
+    "code": "7",
+    "label": "CLASSE 7 - COMPTES DE PRODUITS",
+    "type": "class",
+    "parent": null
+  },
+  {
+    "code": "70",
+    "label": "VENTES DE PRODUITS FABRIQUES, MARCHANDISES,",
+    "type": "account",
+    "parent": "7"
+  },
+  {
+    "code": "701",
+    "label": "Ventes de produits finis",
+    "type": "account",
+    "parent": "70"
+  },
+  {
+    "code": "702",
+    "label": "Ventes de produits intermédiaires",
+    "type": "account",
+    "parent": "70"
+  },
+  {
+    "code": "703",
+    "label": "Ventes de produits résiduels",
+    "type": "account",
+    "parent": "70"
+  },
+  {
+    "code": "704",
+    "label": "Vente de travaux",
+    "type": "account",
+    "parent": "70"
+  },
+  {
+    "code": "705",
+    "label": "Vente d'études",
+    "type": "account",
+    "parent": "70"
+  },
+  {
+    "code": "706",
+    "label": "Vente de prestations de service",
+    "type": "account",
+    "parent": "70"
+  },
+  {
+    "code": "707",
+    "label": "Ventes de marchandises",
+    "type": "account",
+    "parent": "70"
+  },
+  {
+    "code": "708",
+    "label": "Produits des activités annexes",
+    "type": "account",
+    "parent": "70"
+  },
+  {
+    "code": "709",
+    "label": "Rabais, remises et ristournes accordés",
+    "type": "account",
+    "parent": "70"
+  },
+  {
+    "code": "71",
+    "label": "PRODUCTION STOCKEE (OU DESTOCKAGE)",
+    "type": "account",
+    "parent": "7"
+  },
+  {
+    "code": "72",
+    "label": "PRODUCTION IMMOBILISEE",
+    "type": "account",
+    "parent": "7"
+  },
+  {
+    "code": "74",
+    "label": "SUBVENTIONS D'EXPLOITATION",
+    "type": "account",
+    "parent": "7"
+  },
+  {
+    "code": "75",
+    "label": "AUTRES PRODUITS OPERATIONNELS",
+    "type": "account",
+    "parent": "7"
+  },
+  {
+    "code": "76",
+    "label": "PRODUITS FINANCIERS",
+    "type": "account",
+    "parent": "7"
+  },
+  {
+    "code": "77",
+    "label": "ELEMENTS EXTRAORDINAIRES (PRODUITS)",
+    "type": "account",
+    "parent": "7"
+  },
+  {
+    "code": "78",
+    "label": "REPRISES SUR PROVISIONS ET PERTES DE VALEUR",
+    "type": "account",
+    "parent": "7"
+  }
+]

@@ -7,8 +7,7 @@ import AccountForm from '../../components/Forms/AccountForm';
 import { Account } from '../../types/accounting';
 import { useAppDispatch, useAppSelector } from '../../hooks/redux';
 import { setShowModal, setEditingAccount } from './redux/pcgSlice';
-import { fetchAccounts, createAccount, updateAccount, deleteAccount } from './redux/pcgAsyncThunk';
-import { formatCurrency } from '../../utils/calculations';
+import { fetchAccounts, createAccount, updateAccount, deleteAccount, importPcgFromPdf } from './redux/pcgAsyncThunk';import { formatCurrency } from '../../utils/calculations';
 
 const PCG: React.FC = () => {
   const dispatch = useAppDispatch();
@@ -136,23 +135,35 @@ const PCG: React.FC = () => {
     link.click();
   };
 
-  const handleImport = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImport = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) return;
+    event.target.value = '';
 
-    const reader = new FileReader();
-    reader.onload = (e) => {
+    if (file.name.toLowerCase().endsWith('.pdf')) {
+      const formData = new FormData();
+      formData.append('file', file);
       try {
-        const importedAccounts = JSON.parse(e.target?.result as string);
-        localStorage.setItem('accounts', JSON.stringify(importedAccounts));
+        await dispatch(importPcgFromPdf(formData)).unwrap();
         dispatch(fetchAccounts());
         alert('Plan comptable importé avec succès !');
-      } catch (error) {
-        alert('Erreur lors de l\'importation du fichier');
+      } catch (err: any) {
+        alert("Erreur lors de l'import PDF : " + err);
       }
-    };
-    reader.readAsText(file);
-    event.target.value = '';
+    } else {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const importedAccounts = JSON.parse(e.target?.result as string);
+          localStorage.setItem('accounts', JSON.stringify(importedAccounts));
+          dispatch(fetchAccounts());
+          alert('Plan comptable importé avec succès !');
+        } catch {
+          alert("Erreur lors de l'importation du fichier");
+        }
+      };
+      reader.readAsText(file);
+    }
   };
 
   if (loading) {
@@ -177,7 +188,7 @@ const PCG: React.FC = () => {
           <label className="cursor-pointer">
             <input
               type="file"
-              accept=".json"
+              accept=".json,.pdf"
               onChange={handleImport}
               className="hidden"
             />
