@@ -3,7 +3,7 @@ import { ChevronUp, ChevronDown, Search } from 'lucide-react';
 
 export interface TableColumn<T> {
   key: keyof T | string;
-  label: string;
+  label: React.ReactNode;
   sortable?: boolean;
   render?: (value: any, row: T) => React.ReactNode;
   className?: string;

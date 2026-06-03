@@ -112,6 +112,19 @@ export const deleteAccount = createAsyncThunk(
   }
 );
 
+export const deleteAccounts = createAsyncThunk(
+  "pcg/deleteAccounts",
+  async (options: { ids?: string[], all?: boolean }, { rejectWithValue }) => {
+    try {
+      await api.delete('/accounts/', { data: options });
+      return options;
+    } catch (err) {
+      const error = err as any;
+      return rejectWithValue(error?.response?.data?.message || "Erreur lors de la suppression des comptes");
+    }
+  }
+);
+
 export const importPcgFromPdf = createAsyncThunk(
   'pcg/importFromPdf',
   async (formData: FormData, { rejectWithValue }) => {

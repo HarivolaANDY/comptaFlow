@@ -21,8 +21,7 @@ from .serializers import (
 
 # =========================
 # ACCOUNTS (ALLOW ANY)
-# =========================
-@api_view(['GET', 'POST', 'PUT'])
+@api_view(['GET', 'POST', 'PUT', 'DELETE'])
 def account_list(request, pk=None):
 
     if request.method == 'GET':
@@ -47,13 +46,30 @@ def account_list(request, pk=None):
 
         account = get_object_or_404(Account, pk=pk)
 
-        serializer = AccountSoldeSerializer(account, data=request.data, partial=True)
+        serializer = AccountSerializer(account, data=request.data, partial=True)
         if serializer.is_valid():
             serializer.save()
             return Response(AccountSerializer(account).data)
 
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
+    elif request.method == 'DELETE':
+        if pk:
+            account = get_object_or_404(Account, pk=pk)
+            account.delete()
+            return Response({"detail": "deleted"})
+        
+        delete_all = request.data.get('all')
+        ids = request.data.get('ids')
+
+        if delete_all:
+            Account.objects.all().delete()
+            return Response({"detail": "all deleted"})
+        elif ids:
+            Account.objects.filter(id__in=ids).delete()
+            return Response({"detail": f"{len(ids)} deleted"})
+
+        return Response({"detail": "PK, ids or all required"}, status=status.HTTP_400_BAD_REQUEST)
 
 # =========================
 # ENTRIES (ALLOW ANY)

@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Plus, Edit2, Trash2, Download, Upload } from 'lucide-react';
 import Table, { TableColumn } from '../../components/UI/Table';
 import Modal from '../../components/UI/Modal';
@@ -7,17 +7,53 @@ import AccountForm from '../../components/Forms/AccountForm';
 import { Account } from '../../types/accounting';
 import { useAppDispatch, useAppSelector } from '../../hooks/redux';
 import { setShowModal, setEditingAccount } from './redux/pcgSlice';
-import { fetchAccounts, createAccount, updateAccount, deleteAccount, importPcgFromPdf } from './redux/pcgAsyncThunk';import { formatCurrency } from '../../utils/calculations';
+import { fetchAccounts, createAccount, updateAccount, deleteAccount, deleteAccounts, importPcgFromPdf } from './redux/pcgAsyncThunk';
+import { formatCurrency } from '../../utils/calculations';
 
 const PCG: React.FC = () => {
   const dispatch = useAppDispatch();
   const { accounts, showModal, editingAccount, loading } = useAppSelector(state => state.pcg);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [isImporting, setIsImporting] = useState(false);
 
   useEffect(() => {
     dispatch(fetchAccounts());
   }, [dispatch]);
 
+  const handleSelectAll = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.checked) {
+      setSelectedIds(accounts.map(a => a.id));
+    } else {
+      setSelectedIds([]);
+    }
+  };
+
+  const handleSelectOne = (id: string) => {
+    setSelectedIds(prev => prev.includes(id) ? prev.filter(i => i !== id) : [...prev, id]);
+  };
+
   const columns: TableColumn<Account>[] = [
+    {
+      key: 'selection',
+      label: (
+        <input 
+          type="checkbox" 
+          onChange={handleSelectAll} 
+          checked={accounts.length > 0 && selectedIds.length === accounts.length} 
+          className="rounded border-gray-600 text-amber-500 focus:ring-amber-500 bg-gray-700"
+        />
+      ),
+      className: 'w-[40px]',
+      sortable: false,
+      render: (_, account) => (
+        <input 
+          type="checkbox" 
+          checked={selectedIds.includes(account.id)} 
+          onChange={() => handleSelectOne(account.id)} 
+          className="rounded border-gray-600 text-amber-500 focus:ring-amber-500 bg-gray-700"
+        />
+      )
+    },
     { 
       key: 'numero', 
       label: 'Numéro', 
@@ -108,6 +144,31 @@ const PCG: React.FC = () => {
     }
   };
 
+  const handleDeleteSelected = () => {
+    if (selectedIds.length === 0) return;
+    if (window.confirm(`Êtes-vous sûr de vouloir supprimer les ${selectedIds.length} comptes sélectionnés ?`)) {
+      dispatch(deleteAccounts({ ids: selectedIds }))
+        .unwrap()
+        .then(() => {
+          setSelectedIds([]);
+          dispatch(fetchAccounts());
+        })
+        .catch((err) => alert('Erreur lors de la suppression: ' + (err || 'Erreur inconnue')));
+    }
+  };
+
+  const handleDeleteAll = () => {
+    if (window.confirm('Êtes-vous sûr de vouloir TOUT supprimer ? Cette action est irréversible.')) {
+      dispatch(deleteAccounts({ all: true }))
+        .unwrap()
+        .then(() => {
+          setSelectedIds([]);
+          dispatch(fetchAccounts());
+        })
+        .catch((err) => alert('Erreur lors de la suppression: ' + (err || 'Erreur inconnue')));
+    }
+  };
+
   const handleSubmit = (formData: any) => {
     if (editingAccount) {
       dispatch(updateAccount({ id: editingAccount.id, data: formData }))
@@ -144,11 +205,14 @@ const PCG: React.FC = () => {
       const formData = new FormData();
       formData.append('file', file);
       try {
+        setIsImporting(true);
         await dispatch(importPcgFromPdf(formData)).unwrap();
         dispatch(fetchAccounts());
         alert('Plan comptable importé avec succès !');
       } catch (err: any) {
         alert("Erreur lors de l'import PDF : " + err);
+      } finally {
+        setIsImporting(false);
       }
     } else {
       const reader = new FileReader();
@@ -166,10 +230,18 @@ const PCG: React.FC = () => {
     }
   };
 
-  if (loading) {
+  if (loading || isImporting) {
     return (
-      <div className="flex items-center justify-center h-64">
+      <div className="flex flex-col items-center justify-center h-64 space-y-4">
         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-amber-500"></div>
+        {isImporting && (
+          <div className="w-64">
+            <div className="text-amber-400 text-sm font-medium mb-2 text-center">Importation du PDF en cours...</div>
+            <div className="w-full bg-gray-700 rounded-full h-2.5">
+              <div className="bg-amber-500 h-2.5 rounded-full animate-pulse" style={{ width: '100%' }}></div>
+            </div>
+          </div>
+        )}
       </div>
     );
   }
@@ -182,6 +254,24 @@ const PCG: React.FC = () => {
           <p className="text-gray-400 mt-1">
             Gérez vos comptes comptables ({accounts.length} comptes)
           </p>
+          <div className="flex space-x-2 mt-2">
+            {selectedIds.length > 0 && (
+              <button
+                onClick={handleDeleteSelected}
+                className="text-sm px-3 py-1 bg-red-900 bg-opacity-50 text-red-300 border border-red-700 rounded hover:bg-red-800 transition-colors"
+              >
+                Supprimer la sélection ({selectedIds.length})
+              </button>
+            )}
+            {accounts.length > 0 && (
+              <button
+                onClick={handleDeleteAll}
+                className="text-sm px-3 py-1 bg-red-900 bg-opacity-50 text-red-300 border border-red-700 rounded hover:bg-red-800 transition-colors"
+              >
+                Tout supprimer
+              </button>
+            )}
+          </div>
         </div>
 
         <div className="flex items-center space-x-3 mt-4 sm:mt-0">
