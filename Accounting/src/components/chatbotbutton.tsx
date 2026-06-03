@@ -149,7 +149,6 @@ export default function ChatbotButton() {
             )}
 
             {/* Messages */}
-<<<<<<< HEAD
             {/* Messages */}
 {messages.map((msg, idx) => (
   <div
@@ -214,24 +213,6 @@ export default function ChatbotButton() {
               </div>
             </div>
           ))}
-=======
-            {messages.map((msg, idx) => (
-              <div
-                key={idx}
-                className={`flex ${msg.type === 'USER' ? 'justify-end' : 'justify-start'}`}
-              >
-                <div
-                  className={`max-w-xs p-3 rounded-lg text-sm ${
-                    msg.type === 'USER'
-                      ? 'bg-amber-500 text-white rounded-br-none'// Si c'est l'utilisateur : couleur orange
-                      : 'bg-slate-700 text-slate-100 rounded-bl-none'// Si c'est le bot : couleur Grise
-                  }`}
-                >
-                  {msg.content}
-                </div>
-              </div>
-            ))}
->>>>>>> autre/main
 
             {/* Indicateur de chargement */}
             {loading && (

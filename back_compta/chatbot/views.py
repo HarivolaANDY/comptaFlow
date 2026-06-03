@@ -736,12 +736,6 @@ class FinancialAnalyzer:
         """Conseils stratégiques généraux"""
         return "💡 **CONSEILS STRATÉGIQUES**\n\n• Analyser régulièrement vos indicateurs clés\n• Maintenir un équilibre financier\n• Anticiper les besoins de trésorerie"
 
-<<<<<<< HEAD
-=======
-# Le reste du code AccountingChatBotView reste inchangé...
-
->>>>>>> autre/main
-
 class AccountingChatBotView(APIView):
     permission_classes=[AllowAny]
     def __init__(self):
@@ -1186,44 +1180,25 @@ class AccountingChatBotView(APIView):
             
             return f"""📊 **Analyse des {total_records} comptes trouvés :**
 
-<<<<<<< HEAD
-            • **Solde total** : {solde_total:,.2f} €
-            • **Solde moyen** : {solde_moyen:,.2f} €
-            • **Fourchette** : {min(soldes):,.2f} € à {max(soldes):,.2f} €
-
-            💡 *Pour plus de détails, précisez votre demande ou demandez un compte spécifique.*"""
-=======
 • **Solde total** : {solde_total:,.2f} €
 • **Solde moyen** : {solde_moyen:,.2f} €
 • **Fourchette** : {min(soldes):,.2f} € à {max(soldes):,.2f} €
 
 💡 *Pour plus de détails, précisez votre demande ou demandez un compte spécifique.*"""
->>>>>>> autre/main
         
         # Si ce sont des écritures
         elif any(key in first_record for key in ['numeroEcriture', 'numeroecriture']):
             return f"""📝 **{total_records} écritures trouvées**
 
-<<<<<<< HEAD
             💡 *Demandez "détail des écritures" pour voir le contenu ou précisez une période/critère.*"""
-=======
-💡 *Demandez "détail des écritures" pour voir le contenu ou précisez une période/critère.*"""
->>>>>>> autre/main
         
         # Résumé générique
         return f"""✅ **{total_records} résultats trouvés**
 
-<<<<<<< HEAD
         💡 *Pour une réponse plus précise, vous pouvez :*
         • Demander un montant spécifique ("combien", "montant")
         • Demander le détail ("liste", "affiche")
         • Précisez un critère de recherche"""
-=======
-💡 *Pour une réponse plus précise, vous pouvez :*
-• Demander un montant spécifique ("combien", "montant")
-• Demander le détail ("liste", "affiche")
-• Précisez un critère de recherche"""
->>>>>>> autre/main
 
     def _generate_detailed_analysis(self, data, user_question):
         """Génère une analyse détaillée des données"""
@@ -1342,7 +1317,6 @@ class AccountingChatBotView(APIView):
         return response
 
     # ==================== MÉTHODES GEMINI EXISTANTES ====================
-<<<<<<< HEAD
     
     def _prepare_accounting_context(self, response_data, user_question):
         """
@@ -1574,55 +1548,6 @@ RÉPONSE:"""
         except Exception as e:
             # Erreur? Utiliser le fallback
             print(f"💥 Erreur Gemini: {str(e)}")
-=======
-
-    def generate_conversational_response(self, user_question, sql_data=None, sql_query=None):
-        """Génère des réponses conversationnelles naturelles comme Gemini"""
-        if not self.gemini_available or not self.model:
-            return self.generate_precise_response(user_question, sql_data, sql_query)
-        
-        try:
-            # Construire le contexte basé sur les données
-            data_context = ""
-            if sql_data and len(sql_data) > 0:
-                data_summary = self._generate_data_summary_for_ai(sql_data)
-                data_context = f"""
-                DONNÉES ANALYSÉES:
-                {data_summary}
-                """
-            
-            prompt = f"""
-            Tu es un expert comptable français assistant IA. Ton style est conversationnel, naturel et professionnel.
-
-            QUESTION: "{user_question}"
-
-            {data_context}
-
-            Fournis une réponse PRÉCISE, UTILE et CONVERSATIONNELLE. Réponds exactement à ce qui est demandé.
-
-            Base tes réponses uniquement sur les données disponibles ou calculables et n'invente jamais d'informations.
-            Si une information n’existe pas dans la base ou ne peut pas être déterminée, dis-le clairement.
-            
-            Ta réponse:
-            """
-            
-            generation_config = {
-                "temperature": 0.7,
-                "top_p": 0.8,
-                "top_k": 40,
-                "max_output_tokens": 1500,
-            }
-            
-            response = self.model.generate_content(prompt, generation_config=generation_config)
-            
-            if response.text:
-                return response.text
-            else:
-                return self.generate_precise_response(user_question, sql_data, sql_query)
-                
-        except Exception as e:
-            print(f"💥 Erreur génération réponse: {str(e)}")
->>>>>>> autre/main
             return self.generate_precise_response(user_question, sql_data, sql_query)
 
     def _generate_data_summary_for_ai(self, data):
@@ -1916,10 +1841,7 @@ RÉPONSE:"""
                 'error': 'Problème technique. Réessayez.'
             }, status=500)
 
-<<<<<<< HEAD
 
-=======
->>>>>>> autre/main
 # ==================== CLASSES SUPPLEMENTAIRES ====================
 
 class GeminiStatusView(View):
@@ -1946,11 +1868,7 @@ class ChatHistoryView(APIView):
             print(f"📖 Chargement historique pour session: {session_id} pour l'utilisateur {user.email}")
             # Vérifier si la conversation existe
             try:
-<<<<<<< HEAD
                 conversation = ChatConversation.objects.get(user=user, session_id=session_id)
-=======
-                conversation = ChatConversation.objects.get(user=user,session_id=session_id)
->>>>>>> autre/main
                 messages = conversation.messages.all().order_by('timestamp')
                 
                 history = []
@@ -1986,46 +1904,6 @@ class ChatHistoryView(APIView):
                 
         except Exception as e:
             return JsonResponse({'error': f'Erreur chargement historique: {str(e)}'}, status=500)
-<<<<<<< HEAD
-=======
-    """Vue pour récupérer l'historique des conversations"""
-    
-    @method_decorator(csrf_exempt)
-    def dispatch(self, *args, **kwargs):
-        return super().dispatch(*args, **kwargs)
-    
-    def get(self, request, session_id):
-        try:
-            print(f"📖 Chargement historique pour session: {session_id}")
-            
-            conversation = ChatConversation.objects.get(session_id=session_id)
-            messages = conversation.messages.all().order_by('timestamp')
-            
-            history = []
-            for msg in messages:
-                history.append({
-                    'type': msg.message_type,
-                    'content': msg.content,
-                    'timestamp': msg.timestamp.isoformat(),
-                    'sql_query': msg.sql_query_used,
-                    'data_count': msg.metadata.get('data_count', 0) if msg.metadata else 0,
-                    'gemini_used': msg.metadata.get('gemini_used', False) if msg.metadata else False
-                })
-            
-            print(f"✅ Historique chargé: {len(history)} messages")
-            
-            return JsonResponse({
-                'session_id': session_id,
-                'history': history,
-                'conversation_created': conversation.created_at.isoformat(),
-                'message_count': len(history)
-            })
-            
-        except ChatConversation.DoesNotExist:
-            return JsonResponse({'history': [], 'session_id': session_id, 'message_count': 0})
-        except Exception as e:
-            return JsonResponse({'error': f'Erreur chargement historique: {str(e)}'}, status=500)
->>>>>>> autre/main
 
 class AccountingSummaryView(APIView):
     """Endpoint pour des résumés comptables prédéfinis"""
@@ -2091,39 +1969,6 @@ class ConversationListView(APIView):
             
         except Exception as e:
             return JsonResponse({'error': str(e)}, status=500)
-<<<<<<< HEAD
-=======
-    """Vue pour lister toutes les conversations"""
-    
-    @method_decorator(csrf_exempt)
-    def dispatch(self, *args, **kwargs):
-        return super().dispatch(*args, **kwargs)
-    
-    def get(self, request):
-        try:
-            conversations = ChatConversation.objects.all().order_by('-created_at')[:20]
-            
-            conversation_list = []
-            for conv in conversations:
-                first_user_message = conv.messages.filter(message_type='USER').first()
-                title = first_user_message.content[:50] + '...' if first_user_message and len(first_user_message.content) > 50 else (
-                    first_user_message.content if first_user_message else 'Nouvelle conversation'
-                )
-                
-                conversation_list.append({
-                    'id': conv.id,
-                    'session_id': conv.session_id,
-                    'title': title,
-                    'created_at': conv.created_at.isoformat(),
-                    'updated_at': conv.updated_at.isoformat(),
-                    'message_count': conv.messages.count()
-                })
-            
-            return JsonResponse({'conversations': conversation_list})
-            
-        except Exception as e:
-            return JsonResponse({'error': str(e)}, status=500)
->>>>>>> autre/main
 
 class CreateConversationView(APIView):
     """Vue pour créer une nouvelle conversation"""
@@ -2162,11 +2007,7 @@ class CleanEmptyConversationsView(APIView):
             user=request.user
 
             # Supprimer les conversations sans messages
-<<<<<<< HEAD
             empty_conversations = ChatConversation.objects.filter(user=user, messages__isnull=True)
-=======
-            empty_conversations = ChatConversation.objects.filter(user=user,messages__isnull=True)
->>>>>>> autre/main
             count = empty_conversations.count()
             empty_conversations.delete()
             
@@ -2192,8 +2033,4 @@ class CleanEmptyConversationsView(APIView):
             })
             
         except Exception as e:
-<<<<<<< HEAD
             return JsonResponse({'error': str(e)}, status=500)
-=======
-            return JsonResponse({'error': str(e)}, status=500)        
->>>>>>> autre/main

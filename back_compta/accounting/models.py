@@ -4,11 +4,7 @@ from django.conf import settings
 
 # Modèle Django pour un compte comptable
 class Account(models.Model):
-<<<<<<< HEAD
-	# utilisateur auquel appartient ce compte
-=======
 	# Owner / utilisateur auquel appartient ce compte
->>>>>>> autre/main
 	owner = models.ForeignKey(settings.AUTH_USER_MODEL, related_name='accounts', on_delete=models.CASCADE, null=True, blank=True)
 	numero = models.CharField(max_length=20)  # Numéro de compte (ex: 411000)
 	intitule = models.CharField(max_length=100)  # Intitulé du compte

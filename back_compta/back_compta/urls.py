@@ -16,10 +16,7 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path, include
-<<<<<<< HEAD
 from django.views.generic import RedirectView
-=======
->>>>>>> autre/main
 
 urlpatterns = [
     path('admin/', admin.site.urls),
@@ -29,8 +26,5 @@ urlpatterns = [
     path('api/', include('chatbot.urls')),
     # Auth routes (register, login, me)
     path('api/auth/', include('users.urls')),
-<<<<<<< HEAD
     path('', RedirectView.as_view(url='/admin/')),
-=======
->>>>>>> autre/main
 ]

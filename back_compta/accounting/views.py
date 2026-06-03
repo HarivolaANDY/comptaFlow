@@ -65,19 +65,11 @@ def entry_list(request, pk=None):
         return Response(serializer.data)
 
     elif request.method == 'POST':
-<<<<<<< HEAD
         # Données directement passées au serializer (l'owner est géré dans le serializer via le context)
         serializer = JournalEntrySerializer(data=request.data, context={'request': request})
 
         if serializer.is_valid():
             serializer.save()
-=======
-        data = parse_data(request.data)
-        serializer = JournalEntrySerializer(data=data, context={'request': request})
-
-        if serializer.is_valid():
-            serializer.save(owner=None)
->>>>>>> autre/main
             return Response(serializer.data, status=status.HTTP_201_CREATED)
 
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
@@ -88,13 +80,8 @@ def entry_list(request, pk=None):
 
         entry = get_object_or_404(JournalEntry, pk=pk)
 
-<<<<<<< HEAD
         # Données directement passées au serializer
         serializer = JournalEntrySerializer(entry, data=request.data, context={'request': request})
-=======
-        data = parse_data(request.data)
-        serializer = JournalEntrySerializer(entry, data=data, context={'request': request})
->>>>>>> autre/main
 
         if serializer.is_valid():
             serializer.save()

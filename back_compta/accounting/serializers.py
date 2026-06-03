@@ -20,11 +20,7 @@ class AccountSoldeSerializer(serializers.ModelSerializer):
 class TransactionLineSerializer(serializers.ModelSerializer):
     class Meta:
         model = TransactionLine
-<<<<<<< HEAD
         fields = ['id', 'account', 'accountNumber', 'accountName', 'debit', 'credit', 'calculatedAmount', 'percentage', 'nature']
-=======
-        fields = ['id', 'accountNumber', 'accountName', 'debit', 'credit', 'calculatedAmount', 'percentage', 'nature']
->>>>>>> autre/main
 
 # Serializer pour le modèle JournalEntry, incluant les lignes de transaction
 class JournalEntrySerializer(serializers.ModelSerializer):
@@ -38,11 +34,7 @@ class JournalEntrySerializer(serializers.ModelSerializer):
         # Pass the request user down to the service to ensure created objects are owned by the user
         user = None
         request = self.context.get('request') if hasattr(self, 'context') else None
-<<<<<<< HEAD
         if request is not None and request.user.is_authenticated:
-=======
-        if request is not None:
->>>>>>> autre/main
             user = request.user
 
         return create_journal_entry(validated_data, user)
@@ -51,11 +43,7 @@ class JournalEntrySerializer(serializers.ModelSerializer):
         # Pass the request user so updates validate ownership
         user = None
         request = self.context.get('request') if hasattr(self, 'context') else None
-<<<<<<< HEAD
         if request is not None and request.user.is_authenticated:
-=======
-        if request is not None:
->>>>>>> autre/main
             user = request.user
 
         return update_journal_entry(instance, validated_data, user)

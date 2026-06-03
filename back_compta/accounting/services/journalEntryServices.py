@@ -25,7 +25,6 @@ def create_journal_entry(validated_data, user=None):
         tListObject = []
 
         for idx, line in enumerate(lines):
-<<<<<<< HEAD
             account = line.get('account')
             
             if not account:
@@ -40,17 +39,6 @@ def create_journal_entry(validated_data, user=None):
                         account = Account.objects.get(numero=line["accountNumber"])
                     except (Account.DoesNotExist, KeyError):
                         raise serializers.ValidationError({"account": f"Account {line.get('accountNumber')} not found."})
-=======
-
-            # Ensure the account belongs to the user (if user provided), otherwise raise
-            if user is not None:
-                try:
-                    account = Account.objects.get(numero=line["accountNumber"], owner=user)
-                except Account.DoesNotExist:
-                    raise serializers.ValidationError({"account": f"Account {line.get('accountNumber')} not found for this user."})
-            else:
-                account = Account.objects.get(numero=line["accountNumber"])
->>>>>>> autre/main
 
             tLine = TransactionLine(
                 journal_entry=journal_entry,
@@ -94,7 +82,6 @@ def update_journal_entry(instance, validated_data, user=None):
         tListObject = []
         
         for idx, line in enumerate(lines):
-<<<<<<< HEAD
             account = line.get('account')
             
             if not account:
@@ -108,16 +95,6 @@ def update_journal_entry(instance, validated_data, user=None):
                         account = Account.objects.get(numero=line["accountNumber"])
                     except (Account.DoesNotExist, KeyError):
                         raise serializers.ValidationError({"account": f"Account {line.get('accountNumber')} not found."})
-=======
-
-            if user is not None:
-                try:
-                    account = Account.objects.get(numero=line["accountNumber"], owner=user)
-                except Account.DoesNotExist:
-                    raise serializers.ValidationError({"account": f"Account {line.get('accountNumber')} not found for this user."})
-            else:
-                account = Account.objects.get(numero=line["accountNumber"])
->>>>>>> autre/main
 
             tLine = TransactionLine(
                 journal_entry=instance,
