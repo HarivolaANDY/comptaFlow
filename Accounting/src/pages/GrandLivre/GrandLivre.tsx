@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   AlertCircle,
   BookOpen,
@@ -37,6 +37,9 @@ const GrandLivre: React.FC = () => {
   const { selectedAccountId, showFilters, searchTerm, dateRange } = useAppSelector(state => state.grandLivre);
   const { entries, loading: entriesLoading, error: entriesError } = useAppSelector(state => state.journal);
   const { accounts, loading: accountsLoading } = useAppSelector(state => state.pcg);
+
+  const [currentPage, setCurrentPage] = useState(1);
+  const ITEMS_PER_PAGE = 20;
 
   useEffect(() => {
     dispatch(fetchEntries());
@@ -109,9 +112,27 @@ const GrandLivre: React.FC = () => {
     return calculateAccountBalance(selectedAccountId, filteredEntries, selectedAccount);
   }, [selectedAccount, selectedAccountId, filteredEntries]);
 
+  const sortedMovements = useMemo(() => {
+    const movements = selectedAccountId === 'all' ? globalMovements : accountMovements;
+    return [...movements].reverse();
+  }, [selectedAccountId, globalMovements, accountMovements]);
+
+  // Reset to page 1 when filter, account, or movements count changes
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [selectedAccountId, dateRange, sortedMovements.length]);
+
+  const totalPages = Math.max(1, Math.ceil(sortedMovements.length / ITEMS_PER_PAGE));
+  const activePage = Math.min(currentPage, totalPages);
+
+  const paginatedMovements = useMemo(() => {
+    const startIndex = (activePage - 1) * ITEMS_PER_PAGE;
+    return sortedMovements.slice(startIndex, startIndex + ITEMS_PER_PAGE);
+  }, [sortedMovements, activePage]);
+
   // FONCTION EXPORT MODIFIÉE POUR LES TESTS
   const handleExport = () => {
-    let movementsToExport = selectedAccountId === 'all' ? globalMovements : accountMovements;
+    let movementsToExport = sortedMovements;
 
     // Si l'API est vide (cas de ton Kali actuel), on utilise les tests
     if (movementsToExport.length === 0) {
@@ -211,32 +232,78 @@ const GrandLivre: React.FC = () => {
     </div>
     <div className="overflow-x-auto">
     <table className="w-full text-sm">
-    <thead className="bg-gray-800 text-gray-400">
+    <thead className="table-header">
     <tr>
-    <th className="p-3 text-left">Date</th>
-    <th className="p-3 text-left">Libellé</th>
-    <th className="p-3 text-right">Débit</th>
-    <th className="p-3 text-right">Crédit</th>
-    <th className="p-3 text-right">Solde</th>
+    <th className="px-4 py-3 text-left text-xs font-medium uppercase">Date</th>
+    <th className="px-4 py-3 text-left text-xs font-medium uppercase">Libellé</th>
+    <th className="px-4 py-3 text-right text-xs font-medium uppercase">Débit</th>
+    <th className="px-4 py-3 text-right text-xs font-medium uppercase">Crédit</th>
+    <th className="px-4 py-3 text-right text-xs font-medium uppercase">Solde</th>
     </tr>
     </thead>
     <tbody>
-    {(selectedAccountId === 'all' ? globalMovements : accountMovements).map((m, i) => (
-      <tr key={i} className="border-b border-gray-700 hover:bg-gray-700/30">
-      <td className="p-3">{formatDate(m.date)}</td>
-      <td className="p-3">{m.libelle}</td>
-      <td className="p-3 text-right">{m.debit ? formatCurrency(m.debit) : '-'}</td>
-      <td className="p-3 text-right">{m.credit ? formatCurrency(m.credit) : '-'}</td>
-      <td className={`p-3 text-right font-mono ${m.solde >= 0 ? 'text-emerald-400' : 'text-orange-400'}`}>{formatCurrency(Math.abs(m.solde))}</td>
+    {paginatedMovements.map((m, i) => (
+      <tr key={i} className="border-b border-gray-700/50 last:border-b-0 hover:bg-gray-700/30 transition-colors">
+      <td className="px-4 py-3 text-gray-300">{formatDate(m.date)}</td>
+      <td className="px-4 py-3 text-gray-300">{m.libelle}</td>
+      <td className="px-4 py-3 text-right font-mono text-gray-300">{m.debit ? formatCurrency(m.debit) : '-'}</td>
+      <td className="px-4 py-3 text-right font-mono text-gray-300">{m.credit ? formatCurrency(m.credit) : '-'}</td>
+      <td className={`px-4 py-3 text-right font-mono ${m.solde >= 0 ? 'text-emerald-400' : 'text-orange-400'}`}>{formatCurrency(Math.abs(m.solde))}</td>
       </tr>
     ))}
     </tbody>
     </table>
-    {(selectedAccountId === 'all' ? globalMovements : accountMovements).length === 0 && (
+    {sortedMovements.length === 0 && (
       <div className="p-10 text-center text-gray-500 italic">Aucune donnée trouvée. L'export utilisera les données de test.</div>
     )}
     </div>
     </div>
+
+    {/* Controls de Pagination */}
+    {totalPages > 1 && (
+      <div className="flex flex-col sm:flex-row items-center justify-between card px-6 py-4 space-y-4 sm:space-y-0 mt-6">
+        <div className="text-sm text-gray-400">
+          Affichage de <span className="font-semibold text-gray-200">{Math.min(sortedMovements.length, (activePage - 1) * ITEMS_PER_PAGE + 1)}</span> à{' '}
+          <span className="font-semibold text-gray-200">{Math.min(sortedMovements.length, activePage * ITEMS_PER_PAGE)}</span> sur{' '}
+          <span className="font-semibold text-gray-200">{sortedMovements.length}</span> mouvement{sortedMovements.length !== 1 ? 's' : ''}
+        </div>
+        <div className="flex items-center space-x-2">
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => setCurrentPage(prev => Math.max(1, prev - 1))}
+            disabled={activePage === 1}
+            className={`${activePage === 1 ? 'opacity-50 cursor-not-allowed' : ''}`}
+          >
+            Précédent
+          </Button>
+          
+          {Array.from({ length: totalPages }, (_, i) => i + 1).map(page => (
+            <button
+              key={page}
+              onClick={() => setCurrentPage(page)}
+              className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all ${
+                page === activePage
+                  ? 'bg-amber-500 text-gray-900 shadow-md font-semibold'
+                  : 'bg-gray-700 text-gray-300 hover:bg-gray-600 hover:text-white'
+              }`}
+            >
+              {page}
+            </button>
+          ))}
+
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => setCurrentPage(prev => Math.min(totalPages, prev + 1))}
+            disabled={activePage === totalPages}
+            className={`${activePage === totalPages ? 'opacity-50 cursor-not-allowed' : ''}`}
+          >
+            Suivant
+          </Button>
+        </div>
+      </div>
+    )}
     </div>
     </div>
     </div>
