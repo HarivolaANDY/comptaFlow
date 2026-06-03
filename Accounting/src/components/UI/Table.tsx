@@ -96,43 +96,63 @@ function Table<T extends Record<string, any>>({
         <table className="w-full">
           <thead className="table-header">
             <tr>
-              {columns.map((column) => (
-                <th
-                  key={String(column.key)}
-                  className={`px-4 py-3 text-left text-xs font-medium uppercase tracking-wider ${column.className || ''}`}
-                >
-                  <div className="flex items-center space-x-1">
-                    <span>{column.label}</span>
-                    {column.sortable && (
-                      <button
-                        onClick={() => handleSort(String(column.key))}
-                        className="text-gray-400 hover:text-amber-400 transition-colors"
-                      >
-                        {sortConfig?.key === column.key && sortConfig.direction === 'asc' ? (
-                          <ChevronUp size={14} />
-                        ) : sortConfig?.key === column.key && sortConfig.direction === 'desc' ? (
-                          <ChevronDown size={14} />
-                        ) : (
-                          <ChevronUp size={14} className="opacity-50" />
-                        )}
-                      </button>
-                    )}
-                  </div>
-                </th>
-              ))}
+              {columns.map((column) => {
+                const isRightAligned = column.className?.includes('text-right');
+                const isCenterAligned = column.className?.includes('text-center');
+                const alignmentClass = isRightAligned 
+                  ? 'justify-end' 
+                  : isCenterAligned 
+                    ? 'justify-center' 
+                    : 'justify-start';
+                const alignmentTextClass = isRightAligned 
+                  ? 'text-right' 
+                  : isCenterAligned 
+                    ? 'text-center' 
+                    : 'text-left';
+                
+                return (
+                  <th
+                    key={String(column.key)}
+                    className={`px-4 py-3 text-xs font-medium uppercase tracking-wider ${alignmentTextClass} ${column.className || ''}`}
+                  >
+                    <div className={`flex items-center space-x-1 ${alignmentClass}`}>
+                      <span>{column.label}</span>
+                      {column.sortable && (
+                        <button
+                          onClick={() => handleSort(String(column.key))}
+                          className="text-gray-400 hover:text-amber-400 transition-colors flex-shrink-0"
+                        >
+                          {sortConfig?.key === column.key && sortConfig.direction === 'asc' ? (
+                            <ChevronUp size={14} />
+                          ) : sortConfig?.key === column.key && sortConfig.direction === 'desc' ? (
+                            <ChevronDown size={14} />
+                          ) : (
+                            <ChevronUp size={14} className="opacity-50" />
+                          )}
+                        </button>
+                      )}
+                    </div>
+                  </th>
+                );
+              })}
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-700">
             {paginatedData.map((row, index) => (
               <tr key={index} className="table-row">
-                {columns.map((column) => (
-                  <td
-                    key={String(column.key)}
-                    className={`px-4 py-3 whitespace-nowrap text-sm text-gray-100 ${column.className || ''}`}
-                  >
-                    {renderValue(column, row)}
-                  </td>
-                ))}
+                {columns.map((column) => {
+                  const hasWhitespaceOverride = column.className?.includes('whitespace-');
+                  const whitespaceClass = hasWhitespaceOverride ? '' : 'whitespace-nowrap';
+
+                  return (
+                    <td
+                      key={String(column.key)}
+                      className={`px-4 py-3 text-sm text-gray-100 ${whitespaceClass} ${column.className || ''}`}
+                    >
+                      {renderValue(column, row)}
+                    </td>
+                  );
+                })}
               </tr>
             ))}
           </tbody>

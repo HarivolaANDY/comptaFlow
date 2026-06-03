@@ -23,14 +23,14 @@ const PCG: React.FC = () => {
       key: 'numero', 
       label: 'Numéro', 
       sortable: true,
-      className: 'font-mono',
+      className: 'font-mono w-[110px] min-w-[110px] whitespace-nowrap',
       render: (value) => <span className="text-amber-400 font-mono">{value}</span>
     },
     { 
       key: 'intitule', 
       label: 'Intitulé', 
       sortable: true,
-      className: 'text-gray-200'
+      className: 'text-gray-200 whitespace-normal break-words'
     },
     { 
       key: 'classe', 

@@ -58,7 +58,7 @@ const Balance: React.FC = () => {
       key: 'accountNumber',
       label: 'N° Compte',
       sortable: true,
-      className: 'font-mono',
+      className: 'font-mono w-[110px] min-w-[110px] whitespace-nowrap',
       render: (value, row) => (
         <div>
           <div className="font-mono text-amber-400">{value}</div>
@@ -70,7 +70,7 @@ const Balance: React.FC = () => {
       key: 'accountName',
       label: 'Intitulé',
       sortable: true,
-      className: 'text-gray-200'
+      className: 'text-gray-200 whitespace-normal break-words'
     },
     {
       key: 'totalDebit',
