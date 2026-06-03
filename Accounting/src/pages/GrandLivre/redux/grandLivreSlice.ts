@@ -10,13 +10,15 @@ interface GrandLivreState {
   error: string | null;
 }
 
+const currentYear = new Date().getFullYear();
+
 const initialState: GrandLivreState = {
   selectedAccountId: 'all',
   showFilters: false,
   searchTerm: '',
   dateRange: {
     start: '2025-01-01',
-    end: '2025-12-31'
+    end: `${currentYear}-12-31`
   },
   loading: false,
   error: null

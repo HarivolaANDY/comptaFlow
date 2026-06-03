@@ -42,17 +42,33 @@ const Journal: React.FC = () => {
     dispatch(fetchAccounts());
   }, [dispatch]);
 
+  const [currentPage, setCurrentPage] = React.useState(1);
+  const ITEMS_PER_PAGE = 5;
+
+  React.useEffect(() => {
+    setCurrentPage(1);
+  }, [filteredEntries.length]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredEntries.length / ITEMS_PER_PAGE));
+  const activePage = Math.min(currentPage, totalPages);
+
+  const paginatedEntries = React.useMemo(() => {
+    const startIndex = (activePage - 1) * ITEMS_PER_PAGE;
+    return filteredEntries.slice(startIndex, startIndex + ITEMS_PER_PAGE);
+  }, [filteredEntries, activePage]);
+
   const groupedEntries = React.useMemo(() => {
-    const groups: { [date: string]: any[] } = {};
-    filteredEntries.forEach(entry => {
-      const date = entry.date;
-      if (!groups[date]) {
-        groups[date] = [];
+    const groups: { date: string; entries: any[] }[] = [];
+    paginatedEntries.forEach(entry => {
+      const existingGroup = groups.find(g => g.date === entry.date);
+      if (existingGroup) {
+        existingGroup.entries.push(entry);
+      } else {
+        groups.push({ date: entry.date, entries: [entry] });
       }
-      groups[date].push(entry);
     });
     return groups;
-  }, [filteredEntries]);
+  }, [paginatedEntries]);
 
   const handleAdd = () => {
     dispatch(setEditingEntry(null));
@@ -175,7 +191,7 @@ const Journal: React.FC = () => {
       )}
 
       <div className="space-y-6">
-        {Object.entries(groupedEntries).map(([date, dateEntries]) => (
+        {groupedEntries.map(({ date, entries: dateEntries }) => (
           <div key={date} className="card overflow-hidden">
             <div className="bg-amber-500 bg-opacity-10 border-b border-amber-500 border-opacity-20 px-6 py-3">
               <div className="flex items-center justify-between">
@@ -206,35 +222,35 @@ const Journal: React.FC = () => {
                     <th className="px-4 py-3 text-center text-xs font-medium uppercase">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-700">
-                  {dateEntries.flatMap(entry =>
-                    entry.lines.map((line: any, lineIndex: number) => (
-                      <tr key={`${entry.id}-${lineIndex}`} className="table-row">
+                {dateEntries.map(entry => (
+                  <tbody key={entry.id} className="group border-b border-gray-700 last:border-b-0">
+                    {entry.lines.map((line: any, lineIndex: number) => (
+                      <tr key={`${entry.id}-${lineIndex}`} className="bg-gray-800 group-hover:bg-gray-700/30 transition-colors">
                         {lineIndex === 0 && (
                           <>
-                            <td rowSpan={entry.lines.length} className="px-4 py-3 text-sm text-gray-300 border-r border-gray-700">
+                            <td rowSpan={entry.lines.length} className="px-4 py-3 text-sm text-gray-300 border-r border-gray-700 border-b border-gray-700/50 group-last:border-b-0 bg-gray-800/40 group-hover:bg-gray-700/20 transition-colors">
                               {entry.reference || '-'}
                             </td>
-                            <td rowSpan={entry.lines.length} className="px-4 py-3 text-sm font-mono text-gray-300 border-r border-gray-700">
+                            <td rowSpan={entry.lines.length} className="px-4 py-3 text-sm font-mono text-gray-300 border-r border-gray-700 border-b border-gray-700/50 group-last:border-b-0 bg-gray-800/40 group-hover:bg-gray-700/20 transition-colors">
                               {entry.numeroEcriture}
                             </td>
-                            <td rowSpan={entry.lines.length} className="px-4 py-3 text-sm text-gray-300 border-r border-gray-700">
+                            <td rowSpan={entry.lines.length} className="px-4 py-3 text-sm text-gray-300 border-r border-gray-700 border-b border-gray-700/50 group-last:border-b-0 bg-gray-800/40 group-hover:bg-gray-700/20 transition-colors">
                               {entry.libelle}
                             </td>
                           </>
                         )}
-                        <td className="px-4 py-3 text-sm">
+                        <td className={`px-4 py-3 text-sm transition-colors ${lineIndex === entry.lines.length - 1 ? 'border-b border-gray-700/50 group-last:border-b-0' : ''}`}>
                           <div className="font-mono text-amber-400">{line.accountNumber}</div>
                           <div className="text-gray-400 text-xs">{line.accountName}</div>
                         </td>
-                        <td className="px-4 py-3 text-sm text-right font-mono text-gray-300">
+                        <td className={`px-4 py-3 text-sm text-right font-mono text-gray-300 transition-colors ${lineIndex === entry.lines.length - 1 ? 'border-b border-gray-700/50 group-last:border-b-0' : ''}`}>
                           {line.debit ? formatCurrency(line.debit) : '-'}
                         </td>
-                        <td className="px-4 py-3 text-sm text-right font-mono text-gray-300">
+                        <td className={`px-4 py-3 text-sm text-right font-mono text-gray-300 transition-colors ${lineIndex === entry.lines.length - 1 ? 'border-b border-gray-700/50 group-last:border-b-0' : ''}`}>
                           {line.credit ? formatCurrency(line.credit) : '-'}
                         </td>
                         {lineIndex === 0 && (
-                          <td rowSpan={entry.lines.length} className="px-4 py-3 text-center border-l border-gray-700">
+                          <td rowSpan={entry.lines.length} className="px-4 py-3 text-center border-l border-gray-700 border-b border-gray-700/50 group-last:border-b-0 bg-gray-800/40 group-hover:bg-gray-700/20 transition-colors">
                             <button
                               onClick={() => handleEdit(entry)}
                               className="text-amber-400 hover:text-amber-300 text-sm transition-colors"
@@ -244,14 +260,60 @@ const Journal: React.FC = () => {
                           </td>
                         )}
                       </tr>
-                    ))
-                  )}
-                </tbody>
+                    ))}
+                  </tbody>
+                ))}
               </table>
             </div>
           </div>
         ))}
       </div>
+
+      {/* Controls de Pagination */}
+      {totalPages > 1 && (
+        <div className="flex flex-col sm:flex-row items-center justify-between card px-6 py-4 space-y-4 sm:space-y-0 mt-6">
+          <div className="text-sm text-gray-400">
+            Affichage de <span className="font-semibold text-gray-200">{Math.min(filteredEntries.length, (activePage - 1) * ITEMS_PER_PAGE + 1)}</span> à{' '}
+            <span className="font-semibold text-gray-200">{Math.min(filteredEntries.length, activePage * ITEMS_PER_PAGE)}</span> sur{' '}
+            <span className="font-semibold text-gray-200">{filteredEntries.length}</span> écriture{filteredEntries.length !== 1 ? 's' : ''}
+          </div>
+          <div className="flex items-center space-x-2">
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => setCurrentPage(prev => Math.max(1, prev - 1))}
+              disabled={activePage === 1}
+              className={`${activePage === 1 ? 'opacity-50 cursor-not-allowed' : ''}`}
+            >
+              Précédent
+            </Button>
+            
+            {Array.from({ length: totalPages }, (_, i) => i + 1).map(page => (
+              <button
+                key={page}
+                onClick={() => setCurrentPage(page)}
+                className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all ${
+                  page === activePage
+                    ? 'bg-amber-500 text-gray-900 shadow-md font-semibold'
+                    : 'bg-gray-700 text-gray-300 hover:bg-gray-600 hover:text-white'
+                }`}
+              >
+                {page}
+              </button>
+            ))}
+
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => setCurrentPage(prev => Math.min(totalPages, prev + 1))}
+              disabled={activePage === totalPages}
+              className={`${activePage === totalPages ? 'opacity-50 cursor-not-allowed' : ''}`}
+            >
+              Suivant
+            </Button>
+          </div>
+        </div>
+      )}
 
       {/* Totals Footer */}
       <div className="card p-6">

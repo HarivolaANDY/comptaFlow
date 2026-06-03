@@ -13,6 +13,8 @@ interface JournalState {
   error: string | null;
 }
 
+const currentYear = new Date().getFullYear();
+
 const initialState: JournalState = {
   entries: [],
   showModal: false,
@@ -20,7 +22,7 @@ const initialState: JournalState = {
   editingEntry: null,
   dateRange: {
     start: '2025-01-01',
-    end: '2025-12-31'
+    end: `${currentYear}-12-31`
   },
   loading: false,
   error: null
@@ -89,7 +91,7 @@ export const selectFilteredEntries = (state: RootState) => {
       const endDate = new Date(dateRange.end);
       return entryDate >= startDate && entryDate <= endDate;
     })
-    .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+    .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 };
 
 export const selectTotals = (state: RootState) => {
