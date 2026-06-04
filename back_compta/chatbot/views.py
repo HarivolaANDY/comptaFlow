@@ -135,9 +135,9 @@ class FinancialAnalyzer:
                     total_mouvement += value
         
         analysis += f"• **Nombre de comptes analysés** : {len(data)}\n"
-        analysis += f"• **Solde total** : {total_solde:,.2f} €\n"
+        analysis += f"• **Solde total** : {total_solde:,.2f} Ar\n"
         if total_mouvement != 0:
-            analysis += f"• **Mouvement total** : {total_mouvement:,.2f} €\n"
+            analysis += f"• **Mouvement total** : {total_mouvement:,.2f} Ar\n"
         analysis += "\n"
         
         # Analyse par type de compte
@@ -173,7 +173,7 @@ class FinancialAnalyzer:
         for i, (item, solde) in enumerate(data_tries[:5]):
             numero = item.get('numero', 'N/A')
             intitule = item.get('intitule', 'Sans intitulé')
-            analysis += f"{i+1}. **{numero}** - {intitule} : {solde:,.2f} €\n"
+            analysis += f"{i+1}. **{numero}** - {intitule} : {solde:,.2f} Ar\n"
         
         analysis += "\n"
         
@@ -235,8 +235,8 @@ class FinancialAnalyzer:
             if soldes:
                 solde_total = sum(soldes)
                 solde_moyen = solde_total / len(soldes)
-                analysis += f"• **Solde moyen** : {solde_moyen:,.2f} €\n"
-                analysis += f"• **Écart-type** : {self._calculate_std_dev(soldes):,.2f} €\n"
+                analysis += f"• **Solde moyen** : {solde_moyen:,.2f} Ar\n"
+                analysis += f"• **Écart-type** : {self._calculate_std_dev(soldes):,.2f} Ar\n"
         
         # Recommandations basées sur les données
         if total_items > 10:
@@ -284,10 +284,10 @@ class FinancialAnalyzer:
             print(f"❌ Erreur récupération données santé financière: {str(e)}")
             return "❌ Impossible d'accéder aux données financières pour l'analyse."
         
-        analysis += f"• **Actif total** : {total_actif:,.2f} €\n"
-        analysis += f"• **Passif total** : {total_passif:,.2f} €\n"
-        analysis += f"• **Capitaux propres** : {capitaux_propres:,.2f} €\n"
-        analysis += f"• **Trésorerie** : {tresorerie:,.2f} €\n\n"
+        analysis += f"• **Actif total** : {total_actif:,.2f} Ar\n"
+        analysis += f"• **Passif total** : {total_passif:,.2f} Ar\n"
+        analysis += f"• **Capitaux propres** : {capitaux_propres:,.2f} Ar\n"
+        analysis += f"• **Trésorerie** : {tresorerie:,.2f} Ar\n\n"
         
         # Calcul des ratios
         if total_actif > 0:
@@ -409,14 +409,14 @@ class FinancialAnalyzer:
             print(f"❌ Erreur récupération données trésorerie: {str(e)}")
             return "❌ Impossible d'accéder aux données de trésorerie."
         
-        analysis += f"• **Trésorerie disponible** : {tresorerie:,.2f} €\n"
-        analysis += f"• **Créances clients** : {creances_clients:,.2f} €\n"
-        analysis += f"• **Dettes fournisseurs** : {dettes_fournisseurs:,.2f} €\n"
-        analysis += f"• **Stocks** : {stocks:,.2f} €\n\n"
+        analysis += f"• **Trésorerie disponible** : {tresorerie:,.2f} Ar\n"
+        analysis += f"• **Créances clients** : {creances_clients:,.2f} Ar\n"
+        analysis += f"• **Dettes fournisseurs** : {dettes_fournisseurs:,.2f} Ar\n"
+        analysis += f"• **Stocks** : {stocks:,.2f} Ar\n\n"
         
         # Calcul du BFR estimatif
         bfr = creances_clients + stocks - dettes_fournisseurs
-        analysis += f"• **Besoin en fonds de roulement (BFR)** : {bfr:,.2f} €\n"
+        analysis += f"• **Besoin en fonds de roulement (BFR)** : {bfr:,.2f} Ar\n"
         
         # Analyse de la situation
         analysis += "\n🔍 **ANALYSE** :\n"
@@ -429,9 +429,9 @@ class FinancialAnalyzer:
             analysis += "❌ Trésorerie insuffisante\n"
         
         if bfr > 0:
-            analysis += f"⚠️ BFR positif de {bfr:,.0f} € - besoin de financement\n"
+            analysis += f"⚠️ BFR positif de {bfr:,.0f} Ar - besoin de financement\n"
         else:
-            analysis += f"✅ BFR négatif de {abs(bfr):,.0f} € - ressources dégagées\n"
+            analysis += f"✅ BFR négatif de {abs(bfr):,.0f} Ar - ressources dégagées\n"
         
         # Recommandations
         analysis += "\n💡 **RECOMMANDATIONS** :\n"
@@ -470,9 +470,9 @@ class FinancialAnalyzer:
         
         resultat = produits - charges
         
-        analysis += f"• **Produits totaux** : {produits:,.2f} €\n"
-        analysis += f"• **Charges totales** : {charges:,.2f} €\n"
-        analysis += f"• **Résultat net** : {resultat:,.2f} €\n\n"
+        analysis += f"• **Produits totaux** : {produits:,.2f} Ar\n"
+        analysis += f"• **Charges totales** : {charges:,.2f} Ar\n"
+        analysis += f"• **Résultat net** : {resultat:,.2f} Ar\n\n"
         
         if produits > 0:
             marge_nette = resultat / produits
@@ -513,9 +513,9 @@ class FinancialAnalyzer:
         
         # Structure du bilan
         analysis += "🏗️ **STRUCTURE DU BILAN**:\n"
-        analysis += f"• Actif total: {balance_data.get('total_assets', 0):,.2f} €\n"
-        analysis += f"• Passif total: {balance_data.get('total_liabilities', 0):,.2f} €\n"
-        analysis += f"• Capitaux propres: {balance_data.get('equity', 0):,.2f} €\n\n"
+        analysis += f"• Actif total: {balance_data.get('total_assets', 0):,.2f} Ar\n"
+        analysis += f"• Passif total: {balance_data.get('total_liabilities', 0):,.2f} Ar\n"
+        analysis += f"• Capitaux propres: {balance_data.get('equity', 0):,.2f} Ar\n\n"
         
         return analysis
 
@@ -530,9 +530,9 @@ class FinancialAnalyzer:
         
         # Chiffre d'affaires et résultat
         analysis += "💰 **CHIFFRE D'AFFAIRES ET RÉSULTAT**:\n"
-        analysis += f"• Produits totaux: {income_data.get('total_revenue', 0):,.2f} €\n"
-        analysis += f"• Charges totales: {income_data.get('total_expenses', 0):,.2f} €\n"
-        analysis += f"• Résultat net: {income_data.get('net_income', 0):,.2f} €\n\n"
+        analysis += f"• Produits totaux: {income_data.get('total_revenue', 0):,.2f} Ar\n"
+        analysis += f"• Charges totales: {income_data.get('total_expenses', 0):,.2f} Ar\n"
+        analysis += f"• Résultat net: {income_data.get('net_income', 0):,.2f} Ar\n\n"
         
         return analysis
 
@@ -571,9 +571,9 @@ class FinancialAnalyzer:
                     numeric_values.append(value)
         
         if numeric_values:
-            analysis += f"• Valeur moyenne: {sum(numeric_values)/len(numeric_values):,.2f} €\n"
-            analysis += f"• Minimum: {min(numeric_values):,.2f} €\n"
-            analysis += f"• Maximum: {max(numeric_values):,.2f} €\n"
+            analysis += f"• Valeur moyenne: {sum(numeric_values)/len(numeric_values):,.2f} Ar\n"
+            analysis += f"• Minimum: {min(numeric_values):,.2f} Ar\n"
+            analysis += f"• Maximum: {max(numeric_values):,.2f} Ar\n"
         
         return analysis
 
@@ -956,7 +956,7 @@ class AccountingChatBotView(APIView):
         # Si un seul montant significatif, le retourner directement
         if len(amounts) == 1:
             amount = amounts[0]
-            return f"💰 **{amount['label']} : {float(amount['value']):,.2f} €**"
+            return f"💰 **{amount['label']} : {float(amount['value']):,.2f} Ar**"
         
         # Si plusieurs montants, trouver le plus pertinent
         question_lower = user_question.lower()
@@ -965,11 +965,11 @@ class AccountingChatBotView(APIView):
         for amount in amounts:
             amount_label_lower = amount['label'].lower()
             if any(keyword in amount_label_lower for keyword in ['solde', 'total', 'montant', 'sum']):
-                return f"💰 **{amount['label']} : {float(amount['value']):,.2f} €**"
+                return f"💰 **{amount['label']} : {float(amount['value']):,.2f} Ar**"
         
         # Sinon, retourner le premier montant significatif
         primary_amount = amounts[0]
-        return f"💰 **{primary_amount['label']} : {float(primary_amount['value']):,.2f} €**"
+        return f"💰 **{primary_amount['label']} : {float(primary_amount['value']):,.2f} Ar**"
 
     def _handle_exact_count(self, user_question, data, sql_query):
         """Gère les demandes de comptage EXACT"""
@@ -1059,12 +1059,12 @@ class AccountingChatBotView(APIView):
                 total += solde
                 compte_info = self._format_account_info(item)
                 if compte_info:
-                    details.append(f"{compte_info}: {solde:,.2f} €")
+                    details.append(f"{compte_info}: {solde:,.2f} Ar")
         
         if total == 0:
             return "ℹ️ Aucun solde créditeur significatif trouvé."
         
-        response = f"💰 **SOLDE CRÉDITEURS TOTAL : {total:,.2f} €**\n\n"
+        response = f"💰 **SOLDE CRÉDITEURS TOTAL : {total:,.2f} Ar**\n\n"
         
         if details:
             response += "📋 **Détail des comptes :**\n"
@@ -1090,12 +1090,12 @@ class AccountingChatBotView(APIView):
                 total += solde
                 compte_info = self._format_account_info(item)
                 if compte_info:
-                    details.append(f"{compte_info}: {solde:,.2f} €")
+                    details.append(f"{compte_info}: {solde:,.2f} Ar")
         
         if total == 0:
             return "ℹ️ Aucun solde débiteur significatif trouvé."
         
-        response = f"💰 **SOLDE DÉBITEURS TOTAL : {total:,.2f} €**\n\n"
+        response = f"💰 **SOLDE DÉBITEURS TOTAL : {total:,.2f} Ar**\n\n"
         
         if details:
             response += "📋 **Détail des comptes :**\n"
@@ -1116,7 +1116,7 @@ class AccountingChatBotView(APIView):
                 formatted_key = key.replace('_', ' ').title()
                 
                 if isinstance(value, (int, float)) and value != 0:
-                    formatted_value = f"{float(value):,.2f} €"
+                    formatted_value = f"{float(value):,.2f} Ar"
                 elif isinstance(value, str) and value.strip():
                     formatted_value = value
                 elif isinstance(value, datetime):
@@ -1152,7 +1152,7 @@ class AccountingChatBotView(APIView):
             base = f"{item['numero']} - {item['intitule']}"
             if 'solde' in item:
                 solde = self._extract_numeric_value(item, 'solde')
-                return f"{base} : {solde:,.2f} €"
+                return f"{base} : {solde:,.2f} Ar"
             return base
         elif 'numeroEcriture' in item and 'libelle' in item:
             return f"{item['numeroEcriture']} - {item['libelle']}"
@@ -1180,9 +1180,9 @@ class AccountingChatBotView(APIView):
             
             return f"""📊 **Analyse des {total_records} comptes trouvés :**
 
-• **Solde total** : {solde_total:,.2f} €
-• **Solde moyen** : {solde_moyen:,.2f} €
-• **Fourchette** : {min(soldes):,.2f} € à {max(soldes):,.2f} €
+• **Solde total** : {solde_total:,.2f} Ar
+• **Solde moyen** : {solde_moyen:,.2f} Ar
+• **Fourchette** : {min(soldes):,.2f} Ar à {max(soldes):,.2f} Ar
 
 💡 *Pour plus de détails, précisez votre demande ou demandez un compte spécifique.*"""
         
@@ -1233,7 +1233,7 @@ class AccountingChatBotView(APIView):
         # Simple comparaison si données numériques
         if 'solde' in data[0]:
             soldes = [self._extract_numeric_value(item, 'solde') for item in data]
-            comparison += f"• **Écart entre min et max** : {max(soldes) - min(soldes):,.2f} €\n"
+            comparison += f"• **Écart entre min et max** : {max(soldes) - min(soldes):,.2f} Ar\n"
             comparison += f"• **Ratio max/min** : {max(soldes)/min(soldes) if min(soldes) != 0 else 'N/A':.2f}\n"
         
         return comparison
@@ -1268,15 +1268,15 @@ class AccountingChatBotView(APIView):
         solde_passif = passif.get('solde', 0) or passif.get('total_credit', 0) or 0
         
         response = "📊 **ANALYSE DE VOTRE BILAN**\n\n"
-        response += f"• **Actif total**: {float(solde_actif):,.2f} €\n"
-        response += f"• **Passif total**: {float(solde_passif):,.2f} €\n"
+        response += f"• **Actif total**: {float(solde_actif):,.2f} Ar\n"
+        response += f"• **Passif total**: {float(solde_passif):,.2f} Ar\n"
         
         # Analyse d'équilibre
         if abs(solde_actif - solde_passif) < 0.01:
             response += "• **Équilibre**: ✅ Bilan parfaitement équilibré\n"
         else:
             ecart = abs(solde_actif - solde_passif)
-            response += f"• **Écart**: ⚠️ Différence de {float(ecart):,.2f} €\n"
+            response += f"• **Écart**: ⚠️ Différence de {float(ecart):,.2f} Ar\n"
         
         # Conseils
         response += "\n💡 **CONSEILS**:\n"
@@ -1299,9 +1299,9 @@ class AccountingChatBotView(APIView):
         resultat = total_produits - total_charges
         
         response = "📈 **COMPTE DE RÉSULTAT**\n\n"
-        response += f"• **Produits totaux**: {float(total_produits):,.2f} €\n"
-        response += f"• **Charges totales**: {float(total_charges):,.2f} €\n"
-        response += f"• **Résultat**: {'💰' if resultat >= 0 else '🔴'} **{float(resultat):,.2f} €** "
+        response += f"• **Produits totaux**: {float(total_produits):,.2f} Ar\n"
+        response += f"• **Charges totales**: {float(total_charges):,.2f} Ar\n"
+        response += f"• **Résultat**: {'💰' if resultat >= 0 else '🔴'} **{float(resultat):,.2f} Ar** "
         response += f"({'Bénéfice' if resultat >= 0 else 'Perte'})\n"
         
         if total_produits > 0:
@@ -1373,7 +1373,7 @@ class AccountingChatBotView(APIView):
                     total_solde += solde
                 
                 # Créer une ligne formatée: "512000 (Banque Principale): 5000.00€"
-                compte_info = f"- {numero} ({intitule}): {float(solde):,.2f}€"
+                compte_info = f"- {numero} ({intitule}): {float(solde):,.2f}Ar"
                 
                 # ✅ TRIER par type: ajouter le compte dans la bonne liste
                 if type_compte == 'Actif':
@@ -1387,7 +1387,7 @@ class AccountingChatBotView(APIView):
             
             # Ajouter les informations au contexte
             context_lines.append(f"Total de {total_accounts} comptes\n")
-            context_lines.append(f"Solde cumulé: {total_solde:,.2f}€\n\n")
+            context_lines.append(f"Solde cumulé: {total_solde:,.2f}Ar\n\n")
             
             # ✅ AFFICHER les actifs (max 5 pour ne pas surcharger Gemini)
             if comptes_actif:
@@ -1463,13 +1463,13 @@ class AccountingChatBotView(APIView):
                 
                 # Afficher les débits
                 if debit:
-                    context_lines.append(f"- Débit {account_num} ({account_name}): {float(debit):,.2f}€\n")
+                    context_lines.append(f"- Débit {account_num} ({account_name}): {float(debit):,.2f}Ar\n")
                 # Afficher les crédits
                 if credit:
-                    context_lines.append(f"- Crédit {account_num} ({account_name}): {float(credit):,.2f}€\n")
+                    context_lines.append(f"- Crédit {account_num} ({account_name}): {float(credit):,.2f}Ar\n")
             
-            context_lines.append(f"\nTotal Débits: {total_debit:,.2f}€\n")
-            context_lines.append(f"Total Crédits: {total_credit:,.2f}€\n")
+            context_lines.append(f"\nTotal Débits: {total_debit:,.2f}Ar\n")
+            context_lines.append(f"Total Crédits: {total_credit:,.2f}Ar\n")
             # Vérifier si c'est équilibré (débits = crédits)
             context_lines.append(f"Équilibre: {'✅ OK' if abs(total_debit - total_credit) < 0.01 else '❌ DÉSÉQUILIBRÉ'}\n")
     
@@ -1485,7 +1485,7 @@ class AccountingChatBotView(APIView):
     
         C'est comme la différence entre:
         ❌ "Quelle est ma trésorerie?" (Gemini doit deviner)
-        ✅ "Quelle est ma trésorerie? Mes comptes sont: 512000 Banque 5000€" (Gemini sait)
+        ✅ "Quelle est ma trésorerie? Mes comptes sont: 512000 Banque 5000Ar" (Gemini sait)
         =====================================
         """
     
@@ -1514,7 +1514,7 @@ INSTRUCTIONS:
 - Réponds PRÉCISÉMENT basé sur les données fournies ci-dessus
 - Ne réponds que sur ce qui existe dans les données
 - Si l'information n'existe pas, dis-le clairement
-- Utilise des formats: 1234.56€ pour les montants
+- Utilise des formats: 1234.56Ar pour les montants
 - Sois conversationnel et naturel
 - Fournis des insights pertinents si applicable
 

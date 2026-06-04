@@ -189,8 +189,8 @@ export default function ChatbotButton() {
                 );
               }
               
-              // MONTANTS (lignes avec €)
-              if (trimmed.includes('€')) {
+              // MONTANTS (lignes avec Ar)
+              if (trimmed.includes('Ar')) {
                 return (
                   <div key={i} className="font-semibold text-green-400">
                     {trimmed}

@@ -338,7 +338,7 @@ const EntryForm: React.FC<EntryFormProps> = ({ accounts, entry, onSubmit, onCanc
             {line.calculatedAmount && line.percentage && (
               <div className="bg-blue-50 p-3 rounded-lg">
                 <p className="text-sm text-blue-800">
-                  Calcul automatique: {line.calculatedAmount} × {line.percentage}% = {((line.calculatedAmount * (line.percentage || 0)) / 100).toFixed(2)} €
+                  Calcul automatique: {line.calculatedAmount} × {line.percentage}% = {((line.calculatedAmount * (line.percentage || 0)) / 100).toFixed(2)} Ar
                 </p>
               </div>
             )}
@@ -468,11 +468,11 @@ const EntryForm: React.FC<EntryFormProps> = ({ accounts, entry, onSubmit, onCanc
 
           <div className="mt-2 text-sm text-gray-600">
             <div className="flex justify-between">
-              <span>Total Débit: {totalDebit.toFixed(2)} €</span>
-              <span>Total Crédit: {totalCredit.toFixed(2)} €</span>
+              <span>Total Débit: {totalDebit.toFixed(2)} Ar</span>
+              <span>Total Crédit: {totalCredit.toFixed(2)} Ar</span>
             </div>
             <div className="font-medium">
-              Différence: {Math.abs(totalDebit - totalCredit).toFixed(2)} €
+              Différence: {Math.abs(totalDebit - totalCredit).toFixed(2)} Ar
             </div>
           </div>
 
