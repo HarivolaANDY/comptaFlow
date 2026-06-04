@@ -278,7 +278,7 @@ const PCG: React.FC = () => {
           <label className="cursor-pointer">
             <input
               type="file"
-              accept=".json,.pdf"
+              accept=".pdf"
               onChange={handleImport}
               className="hidden"
             />
