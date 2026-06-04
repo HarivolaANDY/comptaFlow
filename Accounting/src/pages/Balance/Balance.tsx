@@ -42,15 +42,21 @@ const Balance: React.FC = () => {
   }, [filteredEntries, accounts, showZeroBalance]);
 
   const totals = useMemo(() => {
-    return balanceData.reduce(
-      (acc, item) => ({
-        totalDebit: acc.totalDebit + item.totalDebit,
-        totalCredit: acc.totalCredit + item.totalCredit,
-        totalSoldeDebiteur: acc.totalSoldeDebiteur + (item.solde > 0 ? item.solde : 0),
-        totalSoldeCrediteur: acc.totalSoldeCrediteur + (item.solde < 0 ? Math.abs(item.solde) : 0)
-      }),
-      { totalDebit: 0, totalCredit: 0, totalSoldeDebiteur: 0, totalSoldeCrediteur: 0 }
-    );
+    const totalDebit = balanceData.reduce((acc, item) => acc + item.totalDebit, 0);
+    const totalCredit = balanceData.reduce((acc, item) => acc + item.totalCredit, 0);
+    
+    // Calculer les soldes nets par colonne
+    const totalSoldeDebiteur = balanceData.reduce((acc, item) => {
+      const netSolde = item.totalDebit - item.totalCredit;
+      return acc + (netSolde > 0 ? Math.abs(netSolde) : 0);
+    }, 0);
+    
+    const totalSoldeCrediteur = balanceData.reduce((acc, item) => {
+      const netSolde = item.totalDebit - item.totalCredit;
+      return acc + (netSolde < 0 ? Math.abs(netSolde) : 0);
+    }, 0);
+    
+    return { totalDebit, totalCredit, totalSoldeDebiteur, totalSoldeCrediteur };
   }, [balanceData]);
 
   const columns: TableColumn<BalanceItem>[] = [
@@ -99,22 +105,28 @@ const Balance: React.FC = () => {
       label: 'Solde Débiteur',
       sortable: true,
       className: 'text-right font-mono',
-      render: (_, row) => (
-        <span className="font-semibold text-emerald-400">
-          {row.solde >= 0 ? formatCurrency(row.solde) : '-'}
-        </span>
-      )
+      render: (_, row) => {
+        const netSolde = row.totalDebit - row.totalCredit;
+        return (
+          <span className="font-semibold text-emerald-400">
+            {netSolde > 0 ? formatCurrency(Math.abs(netSolde)) : '-'}
+          </span>
+        );
+      }
     },
     {
       key: 'solde',
       label: 'Solde Créditeur',
       sortable: true,
       className: 'text-right font-mono',
-      render: (_, row) => (
-        <span className="font-semibold text-orange-400">
-          {row.solde < 0 ? formatCurrency(Math.abs(row.solde)) : '-'}
-        </span>
-      )
+      render: (_, row) => {
+        const netSolde = row.totalDebit - row.totalCredit;
+        return (
+          <span className="font-semibold text-orange-400">
+            {netSolde < 0 ? formatCurrency(Math.abs(netSolde)) : '-'}
+          </span>
+        );
+      }
     }
   ];
 

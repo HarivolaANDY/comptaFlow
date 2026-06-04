@@ -17,15 +17,42 @@ export const calculateBalance = (entries: JournalEntry[], accounts: Account[]): 
   const balanceMap = new Map<string, BalanceItem>();
   const numeroToId = new Map<string, string>();
 
+  // Helper: Détermine si un compte est normalement débiteur
+  const isNormallyDebit = (type: string): boolean => {
+    return type === 'Actif' || type === 'Charge';
+  };
+
   accounts.forEach(account => {
+    // Dissocier le solde initial en débit/crédit selon la nature du compte
+    let totalDebit = 0;
+    let totalCredit = 0;
+
+    if (account.soldeInitial !== 0) {
+      if (isNormallyDebit(account.type)) {
+        // Compte d'Actif ou Charge: normalement débiteur
+        if (account.soldeInitial > 0) {
+          totalDebit = account.soldeInitial;
+        } else {
+          totalCredit = Math.abs(account.soldeInitial);
+        }
+      } else {
+        // Compte de Passif ou Produit ou TVA: normalement créditeur
+        if (account.soldeInitial > 0) {
+          totalCredit = account.soldeInitial;
+        } else {
+          totalDebit = Math.abs(account.soldeInitial);
+        }
+      }
+    }
+
     balanceMap.set(account.id, {
       accountId: account.id,
       accountNumber: account.numero,
       accountName: account.intitule,
-      totalDebit: account.soldeInitial > 0 ? account.soldeInitial : 0,
-      totalCredit: account.soldeInitial < 0 ? Math.abs(account.soldeInitial) : 0,
-                   solde: account.soldeInitial,
-                   type: account.soldeInitial >= 0 ? 'debiteur' : 'crediteur'
+      totalDebit,
+      totalCredit,
+      solde: totalDebit - totalCredit,
+      type: (totalDebit - totalCredit) >= 0 ? 'debiteur' : 'crediteur',
     });
     numeroToId.set(String(account.numero), account.id);
   });
@@ -47,12 +74,12 @@ export const calculateBalance = (entries: JournalEntry[], accounts: Account[]): 
       if (balance) {
         if (line.debit) {
           balance.totalDebit += line.debit;
-          balance.solde += line.debit;
         }
         if (line.credit) {
           balance.totalCredit += line.credit;
-          balance.solde -= line.credit;
         }
+        // Recalculate solde as totalDebit - totalCredit
+        balance.solde = balance.totalDebit - balance.totalCredit;
         balance.type = balance.solde >= 0 ? 'debiteur' : 'crediteur';
       } else {
         const aNum = norm(line.accountNumber) || norm(line.accountId) || 'unknown';
@@ -71,12 +98,12 @@ export const calculateBalance = (entries: JournalEntry[], accounts: Account[]): 
         const unknownBalance = balanceMap.get(unknownKey)!;
         if (line.debit) {
           unknownBalance.totalDebit += line.debit;
-          unknownBalance.solde += line.debit;
         }
         if (line.credit) {
           unknownBalance.totalCredit += line.credit;
-          unknownBalance.solde -= line.credit;
         }
+        // Recalculate solde as totalDebit - totalCredit
+        unknownBalance.solde = unknownBalance.totalDebit - unknownBalance.totalCredit;
         unknownBalance.type = unknownBalance.solde >= 0 ? 'debiteur' : 'crediteur';
       }
     });
@@ -100,6 +127,44 @@ export const calculateAccountBalance = (
 }> => {
   const movements: any[] = [];
   let currentBalance = account.soldeInitial;
+
+  // Helper: Détermine si un compte est normalement débiteur
+  const isNormallyDebit = (type: string): boolean => {
+    return type === 'Actif' || type === 'Charge';
+  };
+
+  // Ajouter une ligne pour le solde initial s'il existe
+  if (account.soldeInitial !== 0) {
+    let debit;
+    let credit;
+
+    // Placer dans la bonne colonne selon le type de compte
+    if (isNormallyDebit(account.type)) {
+      // Compte d'Actif ou Charge: normally debit
+      if (account.soldeInitial > 0) {
+        debit = account.soldeInitial;
+      } else {
+        credit = Math.abs(account.soldeInitial);
+      }
+    } else {
+      // Compte de Passif/Produit/TVA: normally credit
+      if (account.soldeInitial > 0) {
+        credit = account.soldeInitial;
+      } else {
+        debit = Math.abs(account.soldeInitial);
+      }
+    }
+
+    movements.push({
+      date: new Date(new Date().getFullYear(), 0, 1).toISOString().split('T')[0], // 01/01
+      numeroEcriture: 'INITIAL',
+      libelle: 'Solde initial',
+      reference: account.numero,
+      debit,
+      credit,
+      solde: account.soldeInitial,
+    });
+  }
 
   const sortedEntries = entries
   .filter(entry => entry.lines.some(line => (

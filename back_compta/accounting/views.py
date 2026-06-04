@@ -3,6 +3,8 @@ from rest_framework.response import Response
 from rest_framework import status
 from django.shortcuts import get_object_or_404
 from django.db import transaction
+from django.utils import timezone
+from datetime import date
 import re
 import pdfplumber
 
@@ -10,7 +12,7 @@ from users.models import User
 
 from .utils import parse_data
 from .utils_excel import read_excel_file
-from .models import Account, JournalEntry
+from .models import Account, JournalEntry, TransactionLine
 from .serializers import (
     AccountSerializer,
     JournalEntrySerializer,
@@ -18,6 +20,88 @@ from .serializers import (
     ExcelImportSerializer,
     BulkImportSerializer
 )
+
+
+# =========================
+# HELPER FUNCTIONS
+# =========================
+def create_opening_entry_for_account(account, user=None):
+    """
+    Crée une écriture d'ouverture pour un compte avec solde initial.
+    - Si soldeInitial > 0: Débit sur le compte, Crédit sur "Bilan initial" (1061)
+    - Si soldeInitial < 0: Crédit sur le compte, Débit sur "Bilan initial" (1061)
+    """
+    if account.soldeInitial == 0:
+        return None  # Pas d'écriture si solde initial est 0
+    
+    try:
+        with transaction.atomic():
+            # Créer ou récupérer le compte "Bilan initial" (1061)
+            opening_account, created = Account.objects.get_or_create(
+                numero='1061',
+                defaults={
+                    'intitule': 'Bilan initial',
+                    'classe': 1,
+                    'type': 'Passif',
+                    'nature': 'crediteur',
+                    'soldeInitial': 0,
+                    'owner': user,
+                }
+            )
+            
+            # Créer l'écriture d'ouverture
+            opening_entry = JournalEntry.objects.create(
+                date=date(date.today().year, 1, 1),
+                numeroEcriture=f'INITIAL-{account.id}',
+                libelle=f'Solde initial - {account.intitule}',
+                reference=account.numero,
+                nature='Ouverture',
+                owner=user,
+            )
+            
+            # Créer les deux lignes (équilibrées)
+            if account.soldeInitial > 0:
+                # Débit sur le compte, Crédit sur "Bilan initial"
+                TransactionLine.objects.create(
+                    journal_entry=opening_entry,
+                    account=account,
+                    accountNumber=account.numero,
+                    accountName=account.intitule,
+                    debit=account.soldeInitial,
+                    credit=0,
+                )
+                TransactionLine.objects.create(
+                    journal_entry=opening_entry,
+                    account=opening_account,
+                    accountNumber=opening_account.numero,
+                    accountName=opening_account.intitule,
+                    debit=0,
+                    credit=account.soldeInitial,
+                )
+            else:
+                # Crédit sur le compte, Débit sur "Bilan initial"
+                TransactionLine.objects.create(
+                    journal_entry=opening_entry,
+                    account=account,
+                    accountNumber=account.numero,
+                    accountName=account.intitule,
+                    debit=0,
+                    credit=abs(account.soldeInitial),
+                )
+                TransactionLine.objects.create(
+                    journal_entry=opening_entry,
+                    account=opening_account,
+                    accountNumber=opening_account.numero,
+                    accountName=opening_account.intitule,
+                    debit=abs(account.soldeInitial),
+                    credit=0,
+                )
+            
+            return opening_entry
+    except Exception as e:
+        print(f"Erreur création écriture d'ouverture pour {account.numero}: {e}")
+        return None
+
 
 # =========================
 # ACCOUNTS (ALLOW ANY)
@@ -35,7 +119,17 @@ def account_list(request, pk=None):
 
         serializer = AccountSerializer(data=data, many=many)
         if serializer.is_valid():
-            serializer.save(owner=None)  # pas d'user en mode debug
+            accounts = serializer.save(owner=None)  # pas d'user en mode debug
+            
+            # Créer les écritures d'ouverture pour les comptes avec solde initial
+            if many:
+                for account in accounts:
+                    if account.soldeInitial != 0:
+                        create_opening_entry_for_account(account, user=None)
+            else:
+                if accounts.soldeInitial != 0:
+                    create_opening_entry_for_account(accounts, user=None)
+            
             return Response(serializer.data, status=status.HTTP_201_CREATED)
 
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
