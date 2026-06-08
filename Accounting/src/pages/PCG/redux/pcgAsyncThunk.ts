@@ -1,6 +1,7 @@
 import { createAsyncThunk } from "@reduxjs/toolkit";
 import { Account } from "../../../types/accounting";
 import api from "../../../api";
+import accountsData from '../../../data/accounts.json';
 
 // const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -25,9 +26,18 @@ export const fetchAccounts = createAsyncThunk(
       }
       return rejectWithValue("Aucun compte reçu de l'API");
     } catch (error: any) {
-      return rejectWithValue(
-        error.response?.data?.message || "Erreur lors du chargement des comptes"
-      );
+      console.warn("[API] Utilisation des données de secours du plan comptable", error?.message || error);
+      return (accountsData as Account[]).map((account) => ({
+        id: String(account.id),
+        numero: account.numero,
+        intitule: account.intitule,
+        type: account.type,
+        classe: account.classe,
+        nature: account.nature,
+        soldeInitial: Number(account.soldeInitial),
+        createdAt: account.createdAt || new Date().toISOString(),
+        updatedAt: account.updatedAt || new Date().toISOString(),
+      }));
     }
   }
 );

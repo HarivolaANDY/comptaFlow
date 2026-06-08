@@ -20,7 +20,7 @@ from .serializers import (
 # =========================
 # ACCOUNTS (ALLOW ANY)
 # =========================
-@api_view(['GET', 'POST', 'PUT'])
+@api_view(['GET', 'POST', 'PUT', 'DELETE'])
 def account_list(request, pk=None):
 
     if request.method == 'GET':
@@ -51,6 +51,14 @@ def account_list(request, pk=None):
             return Response(AccountSerializer(account).data)
 
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+    elif request.method == 'DELETE':
+        if not pk:
+            return Response({"detail": "PK required"}, status=status.HTTP_400_BAD_REQUEST)
+
+        account = get_object_or_404(Account, pk=pk)
+        account.delete()
+        return Response({"detail": "deleted"}, status=status.HTTP_204_NO_CONTENT)
 
 
 # =========================
