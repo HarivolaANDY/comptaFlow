@@ -253,13 +253,9 @@ export const validateEntry = (lines: TransactionLine[]): { isValid: boolean; err
 export const formatCurrency = (amount: number): string => {
   return new Intl.NumberFormat('fr-MG', {
     style: 'currency',
-<<<<<<< HEAD
-    currency: 'MGA'
-=======
     currency: 'MGA',
     minimumFractionDigits: 0,
     maximumFractionDigits: 2
->>>>>>> 9f2cf9d2e12711e3878c88a66237b328b5d98ced
   }).format(amount);
 };
 
