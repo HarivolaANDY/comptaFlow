@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { Plus, Filter, Download, Upload } from 'lucide-react';
+import { Plus, Filter, ArrowUpFromLine, ArrowDownToLine } from 'lucide-react';
 import Button from '../../components/UI/Button';
 import Modal from '../../components/UI/Modal';
 import DateRangePicker from '../../components/UI/DateRangePicker';
@@ -98,7 +98,7 @@ const Journal: React.FC = () => {
     dispatch(exportEntries({ entries: filteredEntries, dateRange }));
   };
 
-  // IMPORTE TEST
+  // Import JSON du plan comptable
   const handleImport = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) return;
@@ -151,7 +151,7 @@ const Journal: React.FC = () => {
             Filtres
           </Button>
 
-          {/* Button Import TEST */}
+          {/* Import du plan comptable */}
           <label className="cursor-pointer">
             <input
               type="file"
@@ -160,13 +160,13 @@ const Journal: React.FC = () => {
               className="hidden"
             />
             <div className="btn-secondary flex items-center text-sm">
-              <Upload size={16} className="mr-2" />
+              <ArrowDownToLine size={16} className="mr-2" />
               Importer
             </div>
           </label>
 
           <Button variant="secondary" onClick={handleExport}>
-            <Download size={16} className="mr-2" />
+            <ArrowUpFromLine size={16} className="mr-2" />
             Export CSV
           </Button>
 

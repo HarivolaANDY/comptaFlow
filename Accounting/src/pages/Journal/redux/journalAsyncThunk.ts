@@ -2,6 +2,7 @@ import { createAsyncThunk } from "@reduxjs/toolkit";
 import { JournalEntry, DateRange } from "../../../types/accounting";
 import { exportToCSV } from "../../../utils/calculations";
 import api from "../../../api";
+import journalData from '../../../data/journal.json';
 
 // Endpoints API
 const ENTRIES_ENDPOINT = "/entries/";
@@ -84,10 +85,8 @@ export const fetchEntries = createAsyncThunk(
         return data.results.map(normalizeApiEntry);
       return [] as JournalEntry[];
     } catch (error: any) {
-      return rejectWithValue(
-        error.response?.data?.message ||
-          "Erreur lors du chargement des écritures"
-      );
+      console.warn("[API] Utilisation des données de secours du journal", error?.message || error);
+      return (journalData as any[]).map(normalizeApiEntry);
     }
   }
 );

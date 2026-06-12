@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo } from 'react';
-import { Download, Filter, BarChart3, PieChart } from 'lucide-react';
+import { ArrowUpFromLine, Filter, BarChart3, PieChart } from 'lucide-react';
 import Button from '../../components/UI/Button';
 import DateRangePicker from '../../components/UI/DateRangePicker';
 import { useAppDispatch, useAppSelector } from '../../hooks/redux';
@@ -7,7 +7,7 @@ import { setShowFilters, setViewMode, setDateRange } from './redux/bilanSlice';
 import { exportBilan } from './redux/bilanAsyncThunk';
 import { fetchEntries } from '../Journal/redux/journalAsyncThunk';
 import { fetchAccounts } from '../PCG/redux/pcgAsyncThunk';
-import { calculateBalance, formatCurrency, formatDate } from '../../utils/calculations';
+import { calculateBalance, formatCurrency, formatDate, isActifAccount, isPassifAccount } from '../../utils/calculations';
 
 const Bilan: React.FC = () => {
   const dispatch = useAppDispatch();
@@ -85,7 +85,7 @@ const Bilan: React.FC = () => {
           </Button>
 
           <Button variant="secondary" onClick={handleExport}>
-            <Download size={16} className="mr-2" />
+            <ArrowUpFromLine size={16} className="mr-2" />
             Export
           </Button>
         </div>
@@ -128,7 +128,7 @@ const Bilan: React.FC = () => {
                   <tr>
                     <td className="border border-gray-600 px-4 py-2 font-medium">Chiffres d'affaires</td>
                     <td className="border border-gray-600 px-4 py-2 text-center font-mono">
-                      {formatCurrency(calculateGroupTotal(['701', '702', '703', '704', '705', '706', '707', '708']))}
+                      {formatCurrency(calculateGroupTotal(['700', '701', '702', '703', '704', '705', '706', '707', '708']))}
                     </td>
                   </tr>
 
@@ -150,7 +150,7 @@ const Bilan: React.FC = () => {
                     <td className="border border-gray-600 px-4 py-2 font-bold text-amber-400">I — Production de l'exercice</td>
                     <td className="border border-gray-600 px-4 py-2 text-center font-mono font-bold text-amber-400">
                       {formatCurrency(
-                        calculateGroupTotal(['701', '702', '703', '704', '705', '706', '707', '708']) +
+                        calculateGroupTotal(['700', '701', '702', '703', '704', '705', '706', '707', '708']) +
                         calculateGroupTotal(['713']) +
                         calculateGroupTotal(['721', '722'])
                       )}
@@ -160,7 +160,7 @@ const Bilan: React.FC = () => {
                   <tr>
                     <td className="border border-gray-600 px-4 py-2">Achats consommés</td>
                     <td className="border border-gray-600 px-4 py-2 text-center font-mono">
-                      {formatCurrency(calculateGroupTotal(['601', '602', '603', '604', '605', '606', '607', '608']))}
+                      {formatCurrency(calculateGroupTotal(['600', '601', '602', '603', '604', '605', '606', '607', '608']))}
                     </td>
                   </tr>
 
@@ -182,7 +182,7 @@ const Bilan: React.FC = () => {
                     <td className="border border-gray-600 px-4 py-2 font-bold text-orange-400">II — Consommation de l'exercice</td>
                     <td className="border border-gray-600 px-4 py-2 text-center font-mono font-bold text-orange-400">
                       {formatCurrency(
-                        calculateGroupTotal(['601', '602', '603', '604', '605', '606', '607', '608']) +
+                        calculateGroupTotal(['600', '601', '602', '603', '604', '605', '606', '607', '608']) +
                         calculateGroupTotal(['611', '612', '613', '614', '615', '616', '617', '618']) +
                         calculateGroupTotal(['621', '622', '623', '624', '625', '626', '627', '628'])
                       )}
@@ -193,10 +193,10 @@ const Bilan: React.FC = () => {
                     <td className="border border-gray-600 px-4 py-2 font-bold text-emerald-400">III — Valeur ajoutée d'exploitation (I) — (II)</td>
                     <td className="border border-gray-600 px-4 py-2 text-center font-mono font-bold text-emerald-400">
                       {formatCurrency(
-                        (calculateGroupTotal(['701', '702', '703', '704', '705', '706', '707', '708']) +
+                        (calculateGroupTotal(['700', '701', '702', '703', '704', '705', '706', '707', '708']) +
                          calculateGroupTotal(['713']) +
                          calculateGroupTotal(['721', '722'])) -
-                        (calculateGroupTotal(['601', '602', '603', '604', '605', '606', '607', '608']) +
+                        (calculateGroupTotal(['600', '601', '602', '603', '604', '605', '606', '607', '608']) +
                          calculateGroupTotal(['611', '612', '613', '614', '615', '616', '617', '618']) +
                          calculateGroupTotal(['621', '622', '623', '624', '625', '626', '627', '628']))
                       )}
@@ -228,11 +228,11 @@ const Bilan: React.FC = () => {
                     <td className="border border-gray-600 px-4 py-2 font-bold text-yellow-400">IV — Excédent Brut d'Exploitation</td>
                     <td className="border border-gray-600 px-4 py-2 text-center font-mono font-bold text-yellow-400">
                       {formatCurrency(
-                        (calculateGroupTotal(['701', '702', '703', '704', '705', '706', '707', '708']) +
+                        (calculateGroupTotal(['700', '701', '702', '703', '704', '705', '706', '707', '708']) +
                          calculateGroupTotal(['713']) +
                          calculateGroupTotal(['721', '722']) +
                          calculateGroupTotal(['741', '748'])) -
-                        (calculateGroupTotal(['601', '602', '603', '604', '605', '606', '607', '608']) +
+                        (calculateGroupTotal(['600', '601', '602', '603', '604', '605', '606', '607', '608']) +
                          calculateGroupTotal(['611', '612', '613', '614', '615', '616', '617', '618']) +
                          calculateGroupTotal(['621', '622', '623', '624', '625', '626', '627', '628']) +
                          calculateGroupTotal(['641', '644', '645', '646', '647', '648']) +
@@ -273,13 +273,13 @@ const Bilan: React.FC = () => {
                     <td className="border border-gray-600 px-4 py-2 font-bold text-purple-400">V — Résultat Opérationnel</td>
                     <td className="border border-gray-600 px-4 py-2 text-center font-mono font-bold text-purple-400">
                       {formatCurrency(
-                        (calculateGroupTotal(['701', '702', '703', '704', '705', '706', '707', '708']) +
+                        (calculateGroupTotal(['700', '701', '702', '703', '704', '705', '706', '707', '708']) +
                          calculateGroupTotal(['713']) +
                          calculateGroupTotal(['721', '722']) +
                          calculateGroupTotal(['741', '748']) +
                          calculateGroupTotal(['751', '752', '753', '754', '755', '756', '757', '758']) +
                          calculateGroupTotal(['781', '785'])) -
-                        (calculateGroupTotal(['601', '602', '603', '604', '605', '606', '607', '608']) +
+                        (calculateGroupTotal(['600', '601', '602', '603', '604', '605', '606', '607', '608']) +
                          calculateGroupTotal(['611', '612', '613', '614', '615', '616', '617', '618']) +
                          calculateGroupTotal(['621', '622', '623', '624', '625', '626', '627', '628']) +
                          calculateGroupTotal(['641', '644', '645', '646', '647', '648']) +
@@ -318,14 +318,14 @@ const Bilan: React.FC = () => {
                     <td className="border border-gray-600 px-4 py-2 font-bold text-lg text-amber-300">RÉSULTAT NET DE L'EXERCICE</td>
                     <td className="border border-gray-600 px-4 py-2 text-center font-mono font-bold text-lg text-amber-300">
                       {formatCurrency(
-                        (calculateGroupTotal(['701', '702', '703', '704', '705', '706', '707', '708']) +
+                        (calculateGroupTotal(['700', '701', '702', '703', '704', '705', '706', '707', '708']) +
                          calculateGroupTotal(['713']) +
                          calculateGroupTotal(['721', '722']) +
                          calculateGroupTotal(['741', '748']) +
                          calculateGroupTotal(['751', '752', '753', '754', '755', '756', '757', '758']) +
                          calculateGroupTotal(['781', '785']) +
                          calculateGroupTotal(['761', '762', '763', '764', '765', '766', '767', '768', '786'])) -
-                        (calculateGroupTotal(['601', '602', '603', '604', '605', '606', '607', '608']) +
+                        (calculateGroupTotal(['600', '601', '602', '603', '604', '605', '606', '607', '608']) +
                          calculateGroupTotal(['611', '612', '613', '614', '615', '616', '617', '618']) +
                          calculateGroupTotal(['621', '622', '623', '624', '625', '626', '627', '628']) +
                          calculateGroupTotal(['641', '644', '645', '646', '647', '648']) +
@@ -367,7 +367,7 @@ const Bilan: React.FC = () => {
                     {balanceData
                       .filter(item => {
                         const account = accounts.find(acc => acc.id === item.accountId);
-                        return account?.classe === 2 && account?.type === 'Actif';
+                        return account?.classe === 2 && isActifAccount(account);
                       })
                       .map(item => (
                         <div key={item.accountId} className="flex justify-between text-gray-300">
@@ -384,7 +384,7 @@ const Bilan: React.FC = () => {
                             balanceData
                               .filter(item => {
                                 const account = accounts.find(acc => acc.id === item.accountId);
-                                return account?.classe === 2 && account?.type === 'Actif';
+                                return account?.classe === 2 && isActifAccount(account);
                               })
                               .reduce((sum, item) => sum + Math.abs(item.solde), 0)
                           )}
@@ -402,7 +402,7 @@ const Bilan: React.FC = () => {
                     {balanceData
                       .filter(item => {
                         const account = accounts.find(acc => acc.id === item.accountId);
-                        return (account?.classe === 3 || account?.classe === 4 || account?.classe === 5) && account?.type === 'Actif';
+                        return (account?.classe === 3 || account?.classe === 4 || account?.classe === 5) && isActifAccount(account);
                       })
                       .map(item => (
                         <div key={item.accountId} className="flex justify-between text-gray-300">
@@ -419,7 +419,7 @@ const Bilan: React.FC = () => {
                             balanceData
                               .filter(item => {
                                 const account = accounts.find(acc => acc.id === item.accountId);
-                                return (account?.classe === 3 || account?.classe === 4 || account?.classe === 5) && account?.type === 'Actif';
+                                return (account?.classe === 3 || account?.classe === 4 || account?.classe === 5) && isActifAccount(account);
                               })
                               .reduce((sum, item) => sum + Math.abs(item.solde), 0)
                           )}
@@ -437,7 +437,7 @@ const Bilan: React.FC = () => {
                         balanceData
                           .filter(item => {
                             const account = accounts.find(acc => acc.id === item.accountId);
-                            return account?.type === 'Actif';
+                            return isActifAccount(account);
                           })
                           .reduce((sum, item) => sum + Math.abs(item.solde), 0)
                       )}
@@ -462,7 +462,7 @@ const Bilan: React.FC = () => {
                     {balanceData
                       .filter(item => {
                         const account = accounts.find(acc => acc.id === item.accountId);
-                        return account?.classe === 1 && account?.type === 'Passif';
+                        return account?.classe === 1 && isPassifAccount(account);
                       })
                       .map(item => (
                         <div key={item.accountId} className="flex justify-between text-gray-300">
@@ -479,7 +479,7 @@ const Bilan: React.FC = () => {
                             balanceData
                               .filter(item => {
                                 const account = accounts.find(acc => acc.id === item.accountId);
-                                return account?.classe === 1 && account?.type === 'Passif';
+                                return account?.classe === 1 && isPassifAccount(account);
                               })
                               .reduce((sum, item) => sum + Math.abs(item.solde), 0)
                           )}
@@ -497,7 +497,7 @@ const Bilan: React.FC = () => {
                     {balanceData
                       .filter(item => {
                         const account = accounts.find(acc => acc.id === item.accountId);
-                        return account?.classe === 4 && account?.type === 'Passif';
+                        return account?.classe === 4 && isPassifAccount(account);
                       })
                       .map(item => (
                         <div key={item.accountId} className="flex justify-between text-gray-300">
@@ -514,7 +514,7 @@ const Bilan: React.FC = () => {
                             balanceData
                               .filter(item => {
                                 const account = accounts.find(acc => acc.id === item.accountId);
-                                return account?.classe === 4 && account?.type === 'Passif';
+                                return account?.classe === 4 && isPassifAccount(account);
                               })
                               .reduce((sum, item) => sum + Math.abs(item.solde), 0)
                           )}
@@ -532,7 +532,7 @@ const Bilan: React.FC = () => {
                         balanceData
                           .filter(item => {
                             const account = accounts.find(acc => acc.id === item.accountId);
-                            return account?.type === 'Passif';
+                            return isPassifAccount(account);
                           })
                           .reduce((sum, item) => sum + Math.abs(item.solde), 0)
                       )}
@@ -555,7 +555,7 @@ const Bilan: React.FC = () => {
                       balanceData
                         .filter(item => {
                           const account = accounts.find(acc => acc.id === item.accountId);
-                          return account?.type === 'Actif';
+                          return isActifAccount(account);
                         })
                         .reduce((sum, item) => sum + Math.abs(item.solde), 0)
                     )}
@@ -568,7 +568,7 @@ const Bilan: React.FC = () => {
                       balanceData
                         .filter(item => {
                           const account = accounts.find(acc => acc.id === item.accountId);
-                          return account?.type === 'Passif';
+                          return isPassifAccount(account);
                         })
                         .reduce((sum, item) => sum + Math.abs(item.solde), 0)
                     )}
@@ -581,13 +581,13 @@ const Bilan: React.FC = () => {
                       balanceData
                         .filter(item => {
                           const account = accounts.find(acc => acc.id === item.accountId);
-                          return account?.type === 'Actif';
+                          return isActifAccount(account);
                         })
                         .reduce((sum, item) => sum + Math.abs(item.solde), 0) -
                       balanceData
                         .filter(item => {
                           const account = accounts.find(acc => acc.id === item.accountId);
-                          return account?.type === 'Passif';
+                          return isPassifAccount(account);
                         })
                         .reduce((sum, item) => sum + Math.abs(item.solde), 0)
                     ))}

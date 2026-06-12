@@ -1,9 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
-  AlertCircle,
   BookOpen,
-  Download,
-  FileText,
+  ArrowUpFromLine,
   Filter,
   RefreshCcw,
   Search
@@ -21,16 +19,6 @@ import { exportGrandLivre } from './redux/grandLivreAsyncThunk';
 import { fetchEntries } from '../Journal/redux/journalAsyncThunk';
 import { fetchAccounts } from '../PCG/redux/pcgAsyncThunk';
 import { calculateAccountBalance, formatCurrency, formatDate } from '../../utils/calculations';
-
-// --- DONNÉES DE TEST POUR L'ENVIRONNEMENT KALI ---
-const TEST_DATA_GLOBAL = [
-  { date: "2026-05-10", numeroEcriture: "ACH-001", libelle: "Achat Test Kali", reference: "REF-01", accountNumber: "606000", accountName: "Achats", debit: 150000, credit: 0, solde: 150000 },
-{ date: "2026-05-11", numeroEcriture: "VEN-001", libelle: "Vente Test Kali", reference: "REF-02", accountNumber: "707000", accountName: "Ventes", debit: 0, credit: 500000, solde: -350000 }
-];
-
-const TEST_DATA_ACCOUNT = [
-  { date: "2026-05-15", numeroEcriture: "TEST-01", libelle: "Mouvement de test", reference: "KALI-DEBUG", debit: 25000, credit: 0, solde: 25000 }
-];
 
 const GrandLivre: React.FC = () => {
   const dispatch = useAppDispatch();
@@ -130,15 +118,8 @@ const GrandLivre: React.FC = () => {
     return sortedMovements.slice(startIndex, startIndex + ITEMS_PER_PAGE);
   }, [sortedMovements, activePage]);
 
-  // FONCTION EXPORT MODIFIÉE POUR LES TESTS
   const handleExport = () => {
-    let movementsToExport = sortedMovements;
-
-    // Si l'API est vide (cas de ton Kali actuel), on utilise les tests
-    if (movementsToExport.length === 0) {
-      console.log("Mode Debug : Exportation de données fictives car l'API est vide.");
-      movementsToExport = selectedAccountId === 'all' ? TEST_DATA_GLOBAL : TEST_DATA_ACCOUNT;
-    }
+    const movementsToExport = sortedMovements;
 
     const filename = selectedAccountId === 'all'
     ? `grand-livre-global-${dateRange.start}.csv`
@@ -185,9 +166,8 @@ const GrandLivre: React.FC = () => {
     <Button
     variant="secondary"
     onClick={handleExport}
-    disabled={false} // Toujours actif pour permettre l'injection de test
     >
-    <Download size={16} className="mr-2" /> Export CSV
+    <ArrowUpFromLine size={16} className="mr-2" /> Export CSV
     </Button>
     </div>
     </div>
@@ -254,7 +234,7 @@ const GrandLivre: React.FC = () => {
     </tbody>
     </table>
     {sortedMovements.length === 0 && (
-      <div className="p-10 text-center text-gray-500 italic">Aucune donnée trouvée. L'export utilisera les données de test.</div>
+      <div className="p-10 text-center text-gray-500 italic">Aucune donnée trouvée pour la période sélectionnée.</div>
     )}
     </div>
     </div>

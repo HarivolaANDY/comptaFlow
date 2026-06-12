@@ -5,6 +5,37 @@ export const calculateVatAmount = (amount: number, vatPercent: number): number =
   return (amount * vatPercent) / 100;
 };
 
+export const getAccountType = (account?: Account | null): 'Actif' | 'Passif' | 'Charge' | 'Produit' | 'Autre' => {
+  if (!account) return 'Autre';
+
+  const explicitType = (account.type || '').trim();
+  if (explicitType === 'Actif' || explicitType === 'Passif' || explicitType === 'Charge' || explicitType === 'Produit') {
+    return explicitType;
+  }
+
+  const text = `${account.numero || ''} ${account.intitule || ''}`.toLowerCase();
+  if (/client|banque|caisse|immobil|matière|stock|produit en cours|produits finis|actif/.test(text)) {
+    return 'Actif';
+  }
+  if (/fournisseur|dettes?|emprunt|capital|passif|salaires dus|provision|résultat/.test(text)) {
+    return 'Passif';
+  }
+  if (/achat|charge|fourniture|salair|social|intérêt|amort|provision/.test(text)) {
+    return 'Charge';
+  }
+  if (/vente|service|produit|subvention|reprise/.test(text)) {
+    return 'Produit';
+  }
+
+  if (account.classe === 2 || account.classe === 3 || account.classe === 5) return 'Actif';
+  if (account.classe === 1 || account.classe === 4) return 'Passif';
+
+  return 'Autre';
+};
+
+export const isActifAccount = (account?: Account | null): boolean => getAccountType(account) === 'Actif';
+export const isPassifAccount = (account?: Account | null): boolean => getAccountType(account) === 'Passif';
+
 export const calculateHtFromTtc = (ttcAmount: number, vatPercent: number): number => {
   return ttcAmount / (1 + vatPercent / 100);
 };
@@ -220,9 +251,15 @@ export const validateEntry = (lines: TransactionLine[]): { isValid: boolean; err
 };
 
 export const formatCurrency = (amount: number): string => {
-  return new Intl.NumberFormat('fr-FR', {
+  return new Intl.NumberFormat('fr-MG', {
     style: 'currency',
+<<<<<<< HEAD
     currency: 'MGA'
+=======
+    currency: 'MGA',
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 2
+>>>>>>> 9f2cf9d2e12711e3878c88a66237b328b5d98ced
   }).format(amount);
 };
 

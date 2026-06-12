@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo } from 'react';
-import { Download, Filter } from 'lucide-react';
+import { ArrowUpFromLine, Filter } from 'lucide-react';
 import Table, { TableColumn } from '../../components/UI/Table';
 import Button from '../../components/UI/Button';
 import DateRangePicker from '../../components/UI/DateRangePicker';
@@ -151,7 +151,7 @@ const Balance: React.FC = () => {
           </Button>
 
           <Button variant="secondary" onClick={handleExport}>
-            <Download size={16} className="mr-2" />
+            <ArrowUpFromLine size={16} className="mr-2" />
             Export CSV
           </Button>
         </div>

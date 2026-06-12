@@ -1,5 +1,10 @@
+<<<<<<< HEAD
 import React, { useEffect, useState } from 'react';
 import { Plus, Edit2, Trash2, Download, Upload } from 'lucide-react';
+=======
+import React, { useEffect } from 'react';
+import { Plus, Edit2, Trash2, ArrowUpFromLine, ArrowDownToLine } from 'lucide-react';
+>>>>>>> 9f2cf9d2e12711e3878c88a66237b328b5d98ced
 import Table, { TableColumn } from '../../components/UI/Table';
 import Modal from '../../components/UI/Modal';
 import Button from '../../components/UI/Button';
@@ -283,13 +288,13 @@ const PCG: React.FC = () => {
               className="hidden"
             />
             <div className="btn-secondary flex items-center text-sm">
-              <Upload size={16} className="mr-2" />
+              <ArrowDownToLine size={16} className="mr-2" />
               Importer
             </div>
           </label>
 
           <Button variant="secondary" onClick={handleExport}>
-            <Download size={16} className="mr-2" />
+            <ArrowUpFromLine size={16} className="mr-2" />
             Exporter
           </Button>
 

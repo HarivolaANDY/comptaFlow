@@ -105,6 +105,7 @@ def create_opening_entry_for_account(account, user=None):
 
 # =========================
 # ACCOUNTS (ALLOW ANY)
+# =========================
 @api_view(['GET', 'POST', 'PUT', 'DELETE'])
 def account_list(request, pk=None):
 
@@ -148,22 +149,13 @@ def account_list(request, pk=None):
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
     elif request.method == 'DELETE':
-        if pk:
-            account = get_object_or_404(Account, pk=pk)
-            account.delete()
-            return Response({"detail": "deleted"})
-        
-        delete_all = request.data.get('all')
-        ids = request.data.get('ids')
+        if not pk:
+            return Response({"detail": "PK required"}, status=status.HTTP_400_BAD_REQUEST)
 
-        if delete_all:
-            Account.objects.all().delete()
-            return Response({"detail": "all deleted"})
-        elif ids:
-            Account.objects.filter(id__in=ids).delete()
-            return Response({"detail": f"{len(ids)} deleted"})
+        account = get_object_or_404(Account, pk=pk)
+        account.delete()
+        return Response({"detail": "deleted"}, status=status.HTTP_204_NO_CONTENT)
 
-        return Response({"detail": "PK, ids or all required"}, status=status.HTTP_400_BAD_REQUEST)
 
 # =========================
 # ENTRIES (ALLOW ANY)
