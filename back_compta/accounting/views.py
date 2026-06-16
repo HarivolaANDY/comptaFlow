@@ -5,6 +5,7 @@ from django.shortcuts import get_object_or_404
 from django.db import transaction
 from django.utils import timezone
 from datetime import date
+from collections import defaultdict
 import re
 import pdfplumber
 
@@ -33,7 +34,7 @@ def create_opening_entry_for_account(account, user=None):
     """
     if account.soldeInitial == 0:
         return None  # Pas d'écriture si solde initial est 0
-    
+
     try:
         with transaction.atomic():
             # Créer ou récupérer le compte "Bilan initial" (1061)
@@ -48,7 +49,7 @@ def create_opening_entry_for_account(account, user=None):
                     'owner': user,
                 }
             )
-            
+
             # Créer l'écriture d'ouverture
             opening_entry = JournalEntry.objects.create(
                 date=date(date.today().year, 1, 1),
@@ -58,7 +59,7 @@ def create_opening_entry_for_account(account, user=None):
                 nature='Ouverture',
                 owner=user,
             )
-            
+
             # Créer les deux lignes (équilibrées)
             if account.soldeInitial > 0:
                 # Débit sur le compte, Crédit sur "Bilan initial"
@@ -96,7 +97,7 @@ def create_opening_entry_for_account(account, user=None):
                     debit=abs(account.soldeInitial),
                     credit=0,
                 )
-            
+
             return opening_entry
     except Exception as e:
         print(f"Erreur création écriture d'ouverture pour {account.numero}: {e}")
@@ -121,7 +122,7 @@ def account_list(request, pk=None):
         serializer = AccountSerializer(data=data, many=many)
         if serializer.is_valid():
             accounts = serializer.save(owner=None)  # pas d'user en mode debug
-            
+
             # Créer les écritures d'ouverture pour les comptes avec solde initial
             if many:
                 for account in accounts:
@@ -130,7 +131,7 @@ def account_list(request, pk=None):
             else:
                 if accounts.soldeInitial != 0:
                     create_opening_entry_for_account(accounts, user=None)
-            
+
             return Response(serializer.data, status=status.HTTP_201_CREATED)
 
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
@@ -169,7 +170,6 @@ def entry_list(request, pk=None):
         return Response(serializer.data)
 
     elif request.method == 'POST':
-        # Données directement passées au serializer (l'owner est géré dans le serializer via le context)
         serializer = JournalEntrySerializer(data=request.data, context={'request': request})
 
         if serializer.is_valid():
@@ -184,7 +184,6 @@ def entry_list(request, pk=None):
 
         entry = get_object_or_404(JournalEntry, pk=pk)
 
-        # Données directement passées au serializer
         serializer = JournalEntrySerializer(entry, data=request.data, context={'request': request})
 
         if serializer.is_valid():
@@ -320,6 +319,7 @@ def _parse_pcg_pdf(file_obj) -> list[dict]:
         raise ValueError("Aucun compte trouvé dans le PDF.")
     return accounts
 
+
 # =========================
 # IMPORT EXCEL
 # =========================
@@ -342,6 +342,143 @@ def import_entries_excel(request):
         return Response({'created': result.get('created_entries')})
 
     return Response(serializer.errors, status=400)
+
+
+# =========================
+# HELPER PARSING FUNCTIONS
+# =========================
+def safe_float(val):
+    if val is None:
+        return 0.0
+    val_str = str(val).strip()
+    if not val_str:
+        return 0.0
+    try:
+        # replace French comma separator and space/non-breaking space thousands separator
+        clean_val = val_str.replace(',', '.').replace(' ', '').replace('\xa0', '')
+        return float(clean_val)
+    except ValueError:
+        return 0.0
+
+def parse_date_robust(date_str):
+    if not date_str:
+        raise ValueError("Date vide")
+    clean_date = str(date_str).strip().replace('\ufeff', '')
+    # try multiple common date formats
+    for fmt in ('%d/%m/%Y', '%d-%m-%Y', '%Y-%m-%d', '%d/%m/%y', '%d-%m-%y'):
+        try:
+            return timezone.datetime.strptime(clean_date, fmt).date()
+        except ValueError:
+            continue
+    raise ValueError(f"Format de date non reconnu : {date_str}")
+
+
+# =========================
+# IMPORT JSON ÉCRITURES (UTILISÉ AUSSI POUR LE CSV PARSÉ EN FRONTEND)
+# =========================
+@api_view(['POST'])
+def import_entries_json(request):
+    """
+    Importe des écritures depuis un JSON à plat (une ligne par compte).
+    Groupe par (date, reference, numero_ecriture, libelle) et valide l'équilibre débit/crédit
+    de chaque écriture avant insertion.
+    """
+    data = request.data
+    if not isinstance(data, list):
+        return Response({'detail': 'Le corps de la requête doit être un tableau JSON.'}, status=400)
+
+    if len(data) == 0:
+        return Response({'detail': 'Le tableau est vide.'}, status=400)
+
+    # --- Grouper les lignes par (date, reference, numero_ecriture, libelle) ---
+    groups = defaultdict(list)
+    for i, row in enumerate(data):
+        num_ecriture = row.get('numero_ecriture') or row.get('numeroEcriture') or row.get('reference', '')
+        key = (
+            row.get('date', ''),
+            row.get('reference', ''),
+            num_ecriture,
+            row.get('libelle', ''),
+        )
+        groups[key].append((i, row))
+
+    errors = []
+    created_entries = []
+
+    with transaction.atomic():
+        for (entry_date, reference, numero_ecriture, libelle), indexed_lines in groups.items():
+            lines = [row for _, row in indexed_lines]
+
+            # --- Validation de l'équilibre débit/crédit ---
+            total_debit  = sum(safe_float(l.get('debit')) for l in lines)
+            total_credit = sum(safe_float(l.get('credit')) for l in lines)
+
+            if abs(total_debit - total_credit) > 0.01:
+                errors.append(
+                    f"Écriture '{numero_ecriture} – {libelle}' ({entry_date}) "
+                    f"non équilibrée : débit={total_debit:.2f}, crédit={total_credit:.2f}. "
+                    f"Ignorée."
+                )
+                continue
+
+            # --- Parser la date de façon robuste ---
+            try:
+                parsed_date = parse_date_robust(entry_date)
+            except ValueError as val_err:
+                errors.append(
+                    f"Date invalide '{entry_date}' pour l'écriture '{numero_ecriture} – {libelle}'. "
+                    f"Détail : {val_err}. Ignorée."
+                )
+                continue
+
+            # --- Créer l'écriture ---
+            entry = JournalEntry.objects.create(
+                date=parsed_date,
+                numeroEcriture=numero_ecriture,
+                libelle=libelle,
+                reference=reference,
+                nature=lines[0].get('nature') or 'Import',
+                owner=None,
+            )
+
+            # --- Créer les lignes de transaction ---
+            for line in lines:
+                account_number = str(line.get('compte', '')).strip()
+                account_name   = line.get('nom_compte', '').strip()
+                debit          = safe_float(line.get('debit'))
+                credit         = safe_float(line.get('credit'))
+
+                # Récupérer le compte correspondant si existant
+                account = Account.objects.filter(numero=account_number).first()
+
+                TransactionLine.objects.create(
+                    journal_entry=entry,
+                    account=account,
+                    accountNumber=account_number,
+                    accountName=account_name if account_name else (account.intitule if account else ''),
+                    debit=debit,
+                    credit=credit,
+                )
+
+            created_entries.append(entry)
+
+    # --- Réponse ---
+    response_data = {
+        'created': len(created_entries),
+        'entries': JournalEntrySerializer(created_entries, many=True).data,
+    }
+    if errors:
+        response_data['warnings'] = errors
+
+    # 207 Multi-Status si import partiel, 201 si tout OK, 400 si rien créé
+    if created_entries and errors:
+        response_status = status.HTTP_207_MULTI_STATUS
+    elif created_entries:
+        response_status = status.HTTP_201_CREATED
+    else:
+        response_status = status.HTTP_400_BAD_REQUEST
+
+    return Response(response_data, status=response_status)
 
 
 # =========================

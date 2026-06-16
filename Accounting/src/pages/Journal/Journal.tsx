@@ -1,23 +1,27 @@
 import React, { useEffect } from 'react';
 import { Plus, Filter, ArrowUpFromLine, ArrowDownToLine } from 'lucide-react';
+import Papa from 'papaparse';
 import Button from '../../components/UI/Button';
 import Modal from '../../components/UI/Modal';
 import DateRangePicker from '../../components/UI/DateRangePicker';
 import EntryForm from '../../components/Forms/EntryForm';
 import { useAppDispatch, useAppSelector } from '../../hooks/redux';
+import api from '../../api';
 import {
   setShowModal,
   setShowFilters,
   setEditingEntry,
   setDateRange,
   selectFilteredEntries,
-  selectTotals
+  selectTotals,
+  addImportedEntries
 } from './redux/journalSlice';
 import {
   fetchEntries,
   createEntry,
   updateEntry,
-  exportEntries
+  exportEntries,
+  normalizeApiEntry,
 } from './redux/journalAsyncThunk';
 import { fetchAccounts, createAccount } from '../PCG/redux/pcgAsyncThunk';
 import { formatCurrency, formatDate } from '../../utils/calculations';
@@ -98,22 +102,74 @@ const Journal: React.FC = () => {
     dispatch(exportEntries({ entries: filteredEntries, dateRange }));
   };
 
-  // Import JSON du plan comptable
-  const handleImport = (event: React.ChangeEvent<HTMLInputElement>) => {
+  // Import des écritures au format CSV — envoi direct au backend
+  const handleImport = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) return;
 
+    // S'assurer que le fichier est bien un CSV
+    if (!file.name.toLowerCase().endsWith('.csv')) {
+      alert("Le fichier doit être au format CSV (.csv).");
+      return;
+    }
+
     const reader = new FileReader();
-    reader.onload = (e) => {
+    reader.onload = async (e) => {
       try {
-        const importedAccounts = JSON.parse(e.target?.result as string);
-        localStorage.setItem('accounts', JSON.stringify(importedAccounts));
-        dispatch(fetchAccounts());
-        alert('Plan comptable importé avec succès !');
-      } catch (error) {
-        alert('Erreur lors de l\'importation du fichier');
+        const csvText = e.target?.result as string;
+        // Parse CSV en spécifiant explicitement le délimiteur point-virgule (;)
+        const result = Papa.parse(csvText, {
+          header: true,
+          skipEmptyLines: true,
+          delimiter: ';',
+        });
+
+        if (result.errors && result.errors.length > 0) {
+          console.warn("CSV parse warnings/errors:", result.errors);
+        }
+
+        const parsed = result.data;
+
+        if (!Array.isArray(parsed) || parsed.length === 0) {
+          alert("Le fichier CSV est vide ou invalide.");
+          return;
+        }
+
+        // Importer via le client Axios configuré avec la bonne URL de base
+        const res = await api.post('/entries/import-json/', parsed);
+        const data = res.data;
+
+        if (data.warnings?.length) {
+          // 207 : import partiel
+          alert(
+            `Import partiel : ${data.created} écriture(s) importée(s).\n\nAvertissements :\n${data.warnings.join('\n')}`
+          );
+        } else {
+          // 201 : tout OK
+          alert(`${data.created} écriture(s) importée(s) avec succès.`);
+        }
+
+        // Ajouter les écritures au store Redux de façon transparente
+        if (data.entries && Array.isArray(data.entries)) {
+          const normalized = data.entries.map(normalizeApiEntry);
+          dispatch(addImportedEntries(normalized));
+        }
+
+      } catch (err: any) {
+        console.error("Import error:", err);
+        let errorMsg = "Erreur inconnue.";
+        if (err.response?.data) {
+          const responseData = err.response.data;
+          const warnings = responseData.warnings?.join('\n');
+          const detail = responseData.detail || responseData.message || err.message;
+          errorMsg = warnings ? `${detail}\n\nAvertissements :\n${warnings}` : detail;
+        } else {
+          errorMsg = err.message || err;
+        }
+        alert(`Erreur lors de l'importation : ${errorMsg}`);
       }
     };
+
     reader.readAsText(file);
     event.target.value = '';
   };
@@ -151,32 +207,28 @@ const Journal: React.FC = () => {
             Filtres
           </Button>
 
-          {/* Import du plan comptable */}
           <label className="cursor-pointer">
             <input
               type="file"
-              accept=".json"
+              accept=".csv"
               onChange={handleImport}
               className="hidden"
             />
             <div className="btn-secondary flex items-center text-sm">
               <ArrowDownToLine size={16} className="mr-2" />
-              Importer
+              Importer CSV
             </div>
           </label>
 
           <Button variant="secondary" onClick={handleExport}>
             <ArrowUpFromLine size={16} className="mr-2" />
-            Export CSV
+            Exporter CSV
           </Button>
 
           <Button onClick={handleAdd}>
             <Plus size={16} className="mr-2" />
             Nouvelle écriture
           </Button>
-
-
-
         </div>
       </div>
 
@@ -287,7 +339,7 @@ const Journal: React.FC = () => {
             >
               Précédent
             </Button>
-            
+
             {Array.from({ length: totalPages }, (_, i) => i + 1).map(page => (
               <button
                 key={page}
