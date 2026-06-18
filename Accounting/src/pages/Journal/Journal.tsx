@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
-import { Plus, Filter, ArrowUpFromLine, ArrowDownToLine } from 'lucide-react';
+import { Plus, Filter, ArrowUpFromLine, ArrowDownToLine, ScanLine } from 'lucide-react';
 import Papa from 'papaparse';
+import ScanDocumentModal from '../../components/Modals/ScanDocumentModal';
 import Button from '../../components/UI/Button';
 import Modal from '../../components/UI/Modal';
 import DateRangePicker from '../../components/UI/DateRangePicker';
@@ -40,6 +41,8 @@ const Journal: React.FC = () => {
   const { accounts } = useAppSelector(state => state.pcg);
   const filteredEntries = useAppSelector(selectFilteredEntries);
   const totals = useAppSelector(selectTotals);
+
+  const [showScanModal, setShowScanModal] = React.useState(false);
 
   useEffect(() => {
     dispatch(fetchEntries());
@@ -107,7 +110,6 @@ const Journal: React.FC = () => {
     const file = event.target.files?.[0];
     if (!file) return;
 
-    // S'assurer que le fichier est bien un CSV
     if (!file.name.toLowerCase().endsWith('.csv')) {
       alert("Le fichier doit être au format CSV (.csv).");
       return;
@@ -117,7 +119,6 @@ const Journal: React.FC = () => {
     reader.onload = async (e) => {
       try {
         const csvText = e.target?.result as string;
-        // Parse CSV en spécifiant explicitement le délimiteur point-virgule (;)
         const result = Papa.parse(csvText, {
           header: true,
           skipEmptyLines: true,
@@ -135,21 +136,17 @@ const Journal: React.FC = () => {
           return;
         }
 
-        // Importer via le client Axios configuré avec la bonne URL de base
         const res = await api.post('/entries/import-json/', parsed);
         const data = res.data;
 
         if (data.warnings?.length) {
-          // 207 : import partiel
           alert(
             `Import partiel : ${data.created} écriture(s) importée(s).\n\nAvertissements :\n${data.warnings.join('\n')}`
           );
         } else {
-          // 201 : tout OK
           alert(`${data.created} écriture(s) importée(s) avec succès.`);
         }
 
-        // Ajouter les écritures au store Redux de façon transparente
         if (data.entries && Array.isArray(data.entries)) {
           const normalized = data.entries.map(normalizeApiEntry);
           dispatch(addImportedEntries(normalized));
@@ -174,6 +171,38 @@ const Journal: React.FC = () => {
     event.target.value = '';
   };
 
+  // Import depuis un scan PDF/image via IA
+  const handleScanConfirm = async (csvLines: any[]) => {
+    try {
+      const res = await api.post('/entries/import-json/', csvLines);
+      const data = res.data;
+
+      if (data.warnings?.length) {
+        alert(
+          `Import partiel : ${data.created} écriture(s) importée(s).\n\nAvertissements :\n${data.warnings.join('\n')}`
+        );
+      } else {
+        alert(`${data.created} écriture(s) importée(s) avec succès.`);
+      }
+
+      if (data.entries && Array.isArray(data.entries)) {
+        const normalized = data.entries.map(normalizeApiEntry);
+        dispatch(addImportedEntries(normalized));
+      }
+    } catch (err: any) {
+      console.error("Erreur import scan:", err);
+      let errorMsg = "Erreur inconnue.";
+      if (err.response?.data) {
+        const responseData = err.response.data;
+        const warnings = responseData.warnings?.join('\n');
+        const detail = responseData.detail || responseData.message || err.message;
+        errorMsg = warnings ? `${detail}\n\nAvertissements :\n${warnings}` : detail;
+      } else {
+        errorMsg = err.message || err;
+      }
+      alert(`Erreur lors de l'importation : ${errorMsg}`);
+    }
+  };
 
   if (loading) {
     return (
@@ -223,6 +252,11 @@ const Journal: React.FC = () => {
           <Button variant="secondary" onClick={handleExport}>
             <ArrowUpFromLine size={16} className="mr-2" />
             Exporter CSV
+          </Button>
+
+          <Button variant="secondary" onClick={() => setShowScanModal(true)}>
+            <ScanLine size={16} className="mr-2" />
+            Scanner
           </Button>
 
           <Button onClick={handleAdd}>
@@ -344,11 +378,10 @@ const Journal: React.FC = () => {
               <button
                 key={page}
                 onClick={() => setCurrentPage(page)}
-                className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all ${
-                  page === activePage
+                className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all ${page === activePage
                     ? 'bg-amber-500 text-gray-900 shadow-md font-semibold'
                     : 'bg-gray-700 text-gray-300 hover:bg-gray-600 hover:text-white'
-                }`}
+                  }`}
               >
                 {page}
               </button>
@@ -385,8 +418,8 @@ const Journal: React.FC = () => {
           <div>
             <p className="text-sm text-gray-400">Solde</p>
             <p className={`text-2xl font-bold ${Math.abs(totals.totalDebit - totals.totalCredit) < 0.01
-                ? 'text-emerald-400'
-                : 'text-red-400'
+              ? 'text-emerald-400'
+              : 'text-red-400'
               }`}>
               {Math.abs(totals.totalDebit - totals.totalCredit) < 0.01
                 ? 'Équilibré ✓'
@@ -417,6 +450,12 @@ const Journal: React.FC = () => {
           }}
         />
       </Modal>
+
+      <ScanDocumentModal
+        isOpen={showScanModal}
+        onClose={() => setShowScanModal(false)}
+        onConfirm={handleScanConfirm}
+      />
     </div>
   );
 };
