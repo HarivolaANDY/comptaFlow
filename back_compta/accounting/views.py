@@ -431,7 +431,26 @@ def import_entries_json(request):
                 )
                 continue
 
-            # --- Créer l'écriture ---
+            # --- Vérifier que tous les comptes existent AVANT de créer quoi que ce soit ---
+            missing_accounts = []
+            resolved_accounts = {}
+            for line in lines:
+                account_number = str(line.get('compte', '')).strip()
+                account = Account.objects.filter(numero=account_number).first()
+                if account is None:
+                    missing_accounts.append(account_number)
+                else:
+                    resolved_accounts[account_number] = account
+
+            if missing_accounts:
+                uniques = ', '.join(sorted(set(missing_accounts)))
+                errors.append(
+                    f"Écriture '{numero_ecriture} – {libelle}' ({entry_date}) ignorée : "
+                    f"compte(s) introuvable(s) : {uniques}."
+                )
+                continue
+
+            # --- Créer l'écriture (on sait maintenant que tous les comptes existent) ---
             entry = JournalEntry.objects.create(
                 date=parsed_date,
                 numeroEcriture=numero_ecriture,
@@ -447,15 +466,13 @@ def import_entries_json(request):
                 account_name   = line.get('nom_compte', '').strip()
                 debit          = safe_float(line.get('debit'))
                 credit         = safe_float(line.get('credit'))
-
-                # Récupérer le compte correspondant si existant
-                account = Account.objects.filter(numero=account_number).first()
+                account        = resolved_accounts[account_number]
 
                 TransactionLine.objects.create(
                     journal_entry=entry,
                     account=account,
                     accountNumber=account_number,
-                    accountName=account_name if account_name else (account.intitule if account else ''),
+                    accountName=account_name if account_name else account.intitule,
                     debit=debit,
                     credit=credit,
                 )
