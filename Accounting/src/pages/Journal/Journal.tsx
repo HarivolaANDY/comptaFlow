@@ -1,23 +1,28 @@
 import React, { useEffect } from 'react';
-import { Plus, Filter, ArrowUpFromLine, ArrowDownToLine } from 'lucide-react';
+import { Plus, Filter, ArrowUpFromLine, ArrowDownToLine, ScanLine } from 'lucide-react';
+import Papa from 'papaparse';
+import ScanDocumentModal from '../../components/Modals/ScanDocumentModal';
 import Button from '../../components/UI/Button';
 import Modal from '../../components/UI/Modal';
 import DateRangePicker from '../../components/UI/DateRangePicker';
 import EntryForm from '../../components/Forms/EntryForm';
 import { useAppDispatch, useAppSelector } from '../../hooks/redux';
+import api from '../../api';
 import {
   setShowModal,
   setShowFilters,
   setEditingEntry,
   setDateRange,
   selectFilteredEntries,
-  selectTotals
+  selectTotals,
+  addImportedEntries
 } from './redux/journalSlice';
 import {
   fetchEntries,
   createEntry,
   updateEntry,
-  exportEntries
+  exportEntries,
+  normalizeApiEntry,
 } from './redux/journalAsyncThunk';
 import { fetchAccounts, createAccount } from '../PCG/redux/pcgAsyncThunk';
 import { formatCurrency, formatDate } from '../../utils/calculations';
@@ -36,6 +41,8 @@ const Journal: React.FC = () => {
   const { accounts } = useAppSelector(state => state.pcg);
   const filteredEntries = useAppSelector(selectFilteredEntries);
   const totals = useAppSelector(selectTotals);
+
+  const [showScanModal, setShowScanModal] = React.useState(false);
 
   useEffect(() => {
     dispatch(fetchEntries());
@@ -98,26 +105,104 @@ const Journal: React.FC = () => {
     dispatch(exportEntries({ entries: filteredEntries, dateRange }));
   };
 
-  // Import JSON du plan comptable
-  const handleImport = (event: React.ChangeEvent<HTMLInputElement>) => {
+  // Import des écritures au format CSV — envoi direct au backend
+  const handleImport = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) return;
 
+    if (!file.name.toLowerCase().endsWith('.csv')) {
+      alert("Le fichier doit être au format CSV (.csv).");
+      return;
+    }
+
     const reader = new FileReader();
-    reader.onload = (e) => {
+    reader.onload = async (e) => {
       try {
-        const importedAccounts = JSON.parse(e.target?.result as string);
-        localStorage.setItem('accounts', JSON.stringify(importedAccounts));
-        dispatch(fetchAccounts());
-        alert('Plan comptable importé avec succès !');
-      } catch (error) {
-        alert('Erreur lors de l\'importation du fichier');
+        const csvText = e.target?.result as string;
+        const result = Papa.parse(csvText, {
+          header: true,
+          skipEmptyLines: true,
+          delimiter: ';',
+        });
+
+        if (result.errors && result.errors.length > 0) {
+          console.warn("CSV parse warnings/errors:", result.errors);
+        }
+
+        const parsed = result.data;
+
+        if (!Array.isArray(parsed) || parsed.length === 0) {
+          alert("Le fichier CSV est vide ou invalide.");
+          return;
+        }
+
+        const res = await api.post('/entries/import-json/', parsed);
+        const data = res.data;
+
+        if (data.warnings?.length) {
+          alert(
+            `Import partiel : ${data.created} écriture(s) importée(s).\n\nAvertissements :\n${data.warnings.join('\n')}`
+          );
+        } else {
+          alert(`${data.created} écriture(s) importée(s) avec succès.`);
+        }
+
+        if (data.entries && Array.isArray(data.entries)) {
+          const normalized = data.entries.map(normalizeApiEntry);
+          dispatch(addImportedEntries(normalized));
+        }
+
+      } catch (err: any) {
+        console.error("Import error:", err);
+        let errorMsg = "Erreur inconnue.";
+        if (err.response?.data) {
+          const responseData = err.response.data;
+          const warnings = responseData.warnings?.join('\n');
+          const detail = responseData.detail || responseData.message || err.message;
+          errorMsg = warnings ? `${detail}\n\nAvertissements :\n${warnings}` : detail;
+        } else {
+          errorMsg = err.message || err;
+        }
+        alert(`Erreur lors de l'importation : ${errorMsg}`);
       }
     };
+
     reader.readAsText(file);
     event.target.value = '';
   };
 
+  // Import depuis un scan PDF/image via IA
+  const handleScanConfirm = async (csvLines: any[]) => {
+    try {
+      const res = await api.post('/entries/import-json/', csvLines);
+      const data = res.data;
+
+      if (data.warnings?.length) {
+        alert(
+          `Import partiel : ${data.created} écriture(s) importée(s).\n\nAvertissements :\n${data.warnings.join('\n')}`
+        );
+      } else {
+        alert(`${data.created} écriture(s) importée(s) avec succès.`);
+      }
+
+      if (data.entries && Array.isArray(data.entries)) {
+        const normalized = data.entries.map(normalizeApiEntry);
+        dispatch(addImportedEntries(normalized));
+      }
+    } catch (err: any) {
+      console.error("Erreur import scan:", err);
+      let errorMsg = "Erreur inconnue.";
+      if (err.response?.data) {
+        const responseData = err.response.data;
+        const warnings = responseData.warnings?.join('\n');
+        const detail = responseData.detail || responseData.message || err.message;
+        errorMsg = warnings ? `${detail}\n\nAvertissements :\n${warnings}` : detail;
+      } else {
+        errorMsg = err.message || err;
+      }
+      alert(`Erreur lors de l'importation : ${errorMsg}`);
+    }
+  };
 
   if (loading) {
     return (
@@ -151,32 +236,33 @@ const Journal: React.FC = () => {
             Filtres
           </Button>
 
-          {/* Import du plan comptable */}
           <label className="cursor-pointer">
             <input
               type="file"
-              accept=".json"
+              accept=".csv"
               onChange={handleImport}
               className="hidden"
             />
             <div className="btn-secondary flex items-center text-sm">
               <ArrowDownToLine size={16} className="mr-2" />
-              Importer
+              Importer CSV
             </div>
           </label>
 
           <Button variant="secondary" onClick={handleExport}>
             <ArrowUpFromLine size={16} className="mr-2" />
-            Export CSV
+            Exporter CSV
+          </Button>
+
+          <Button variant="secondary" onClick={() => setShowScanModal(true)}>
+            <ScanLine size={16} className="mr-2" />
+            Scanner
           </Button>
 
           <Button onClick={handleAdd}>
             <Plus size={16} className="mr-2" />
             Nouvelle écriture
           </Button>
-
-
-
         </div>
       </div>
 
@@ -287,16 +373,15 @@ const Journal: React.FC = () => {
             >
               Précédent
             </Button>
-            
+
             {Array.from({ length: totalPages }, (_, i) => i + 1).map(page => (
               <button
                 key={page}
                 onClick={() => setCurrentPage(page)}
-                className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all ${
-                  page === activePage
+                className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all ${page === activePage
                     ? 'bg-amber-500 text-gray-900 shadow-md font-semibold'
                     : 'bg-gray-700 text-gray-300 hover:bg-gray-600 hover:text-white'
-                }`}
+                  }`}
               >
                 {page}
               </button>
@@ -333,8 +418,8 @@ const Journal: React.FC = () => {
           <div>
             <p className="text-sm text-gray-400">Solde</p>
             <p className={`text-2xl font-bold ${Math.abs(totals.totalDebit - totals.totalCredit) < 0.01
-                ? 'text-emerald-400'
-                : 'text-red-400'
+              ? 'text-emerald-400'
+              : 'text-red-400'
               }`}>
               {Math.abs(totals.totalDebit - totals.totalCredit) < 0.01
                 ? 'Équilibré ✓'
@@ -365,6 +450,12 @@ const Journal: React.FC = () => {
           }}
         />
       </Modal>
+
+      <ScanDocumentModal
+        isOpen={showScanModal}
+        onClose={() => setShowScanModal(false)}
+        onConfirm={handleScanConfirm}
+      />
     </div>
   );
 };

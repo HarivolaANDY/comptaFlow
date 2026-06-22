@@ -198,34 +198,34 @@ export const calculateAccountBalance = (
   }
 
   const sortedEntries = entries
-  .filter(entry => entry.lines.some(line => (
-    line.accountId === accountId ||
-    line.accountNumber === account.numero ||
-    line.accountId === account.numero
-  )))
-  .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
-
-  sortedEntries.forEach(entry => {
-    entry.lines
-    .filter(line => (
+    .filter(entry => entry.lines.some(line => (
       line.accountId === accountId ||
       line.accountNumber === account.numero ||
       line.accountId === account.numero
-    ))
-    .forEach(line => {
-      if (line.debit) currentBalance += line.debit;
-      if (line.credit) currentBalance -= line.credit;
+    )))
+    .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
 
-      movements.push({
-        date: entry.date,
-        numeroEcriture: entry.numeroEcriture,
-        libelle: entry.libelle,
-        reference: entry.reference,
-        debit: line.debit,
-        credit: line.credit,
-        solde: currentBalance
+  sortedEntries.forEach(entry => {
+    entry.lines
+      .filter(line => (
+        line.accountId === accountId ||
+        line.accountNumber === account.numero ||
+        line.accountId === account.numero
+      ))
+      .forEach(line => {
+        if (line.debit) currentBalance += line.debit;
+        if (line.credit) currentBalance -= line.credit;
+
+        movements.push({
+          date: entry.date,
+          numeroEcriture: entry.numeroEcriture,
+          libelle: entry.libelle,
+          reference: entry.reference,
+          debit: line.debit,
+          credit: line.credit,
+          solde: currentBalance
+        });
       });
-    });
   });
 
   return movements;
@@ -264,8 +264,24 @@ export const formatDate = (date: string): string => {
 };
 
 export const exportToCSV = (data: any[], filename: string): void => {
-  const csv = Papa.unparse(data);
-  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const csv = Papa.unparse(data, { delimiter: ';' });
+  // Préfixer avec le BOM UTF-8 (\uFEFF) pour qu'Excel (notamment sous Windows)
+  // détecte correctement l'encodage et affiche les accents français correctement.
+  const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.setAttribute('href', url);
+  link.setAttribute('download', filename);
+  link.style.visibility = 'hidden';
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url); // Libère la mémoire
+};
+
+export const exportToJSON = (data: any[], filename: string): void => {
+  const json = JSON.stringify(data, null, 2);
+  const blob = new Blob([json], { type: 'application/json;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.setAttribute('href', url);

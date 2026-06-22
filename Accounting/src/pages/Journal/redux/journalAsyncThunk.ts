@@ -1,6 +1,6 @@
 import { createAsyncThunk } from "@reduxjs/toolkit";
 import { JournalEntry, DateRange } from "../../../types/accounting";
-import { exportToCSV } from "../../../utils/calculations";
+import { exportToCSV, exportToJSON } from "../../../utils/calculations";
 import api from "../../../api";
 import journalData from '../../../data/journal.json';
 
@@ -8,7 +8,7 @@ import journalData from '../../../data/journal.json';
 const ENTRIES_ENDPOINT = "/entries/";
 
 // Utility: map API entry -> frontend JournalEntry shape
-const normalizeApiEntry = (apiEntry: any): JournalEntry => {
+export const normalizeApiEntry = (apiEntry: any): JournalEntry => {
   // Ensure id is string
   const id =
     apiEntry.id !== undefined ? String(apiEntry.id) : `entry-${Date.now()}`;
@@ -161,6 +161,47 @@ export const deleteEntry = createAsyncThunk(
   }
 );
 
+export const importEntries = createAsyncThunk(
+  "journal/importEntries",
+  async (entries: any[], { rejectWithValue }) => {
+    try {
+      if (!Array.isArray(entries)) {
+        throw new Error("Les données doivent être un tableau d'écritures");
+      }
+
+      const createdEntries: JournalEntry[] = [];
+      let errorCount = 0;
+
+      // Importer chaque écriture via l'API
+      for (const entry of entries) {
+        try {
+          console.log("[IMPORT] Création d'écriture:", entry);
+          const response = await api.post(ENTRIES_ENDPOINT, entry);
+          createdEntries.push(normalizeApiEntry(response.data));
+        } catch (error: any) {
+          errorCount++;
+          console.warn("[IMPORT] Erreur lors de la création d'une écriture:", error?.message);
+        }
+      }
+
+      if (errorCount > 0) {
+        console.warn(`[IMPORT] ${errorCount} écriture(s) n'ont pas pu être importée(s)`);
+      }
+
+      if (createdEntries.length === 0) {
+        return rejectWithValue("Aucune écriture n'a pu être importée");
+      }
+
+      console.log(`[IMPORT] ✅ ${createdEntries.length} écriture(s) importée(s) avec succès`);
+      return createdEntries;
+    } catch (error: any) {
+      const errorMsg = error.message || "Erreur lors de l'importation des écritures";
+      console.error("[IMPORT] ❌ Erreur:", errorMsg);
+      return rejectWithValue(errorMsg);
+    }
+  }
+);
+
 export const exportEntries = createAsyncThunk(
   "journal/exportEntries",
   async ({
@@ -174,7 +215,9 @@ export const exportEntries = createAsyncThunk(
       entry.lines.map((line) => ({
         date: new Date(entry.date).toLocaleDateString("fr-FR"),
         reference: entry.reference || "",
+        numero_ecriture: entry.numeroEcriture || "",
         libelle: entry.libelle,
+        nature: entry.nature || "",
         compte: line.accountNumber,
         nom_compte: line.accountName,
         debit: line.debit || 0,
@@ -182,6 +225,7 @@ export const exportEntries = createAsyncThunk(
       }))
     );
 
-    exportToCSV(exportData, `journal-${dateRange.start}-${dateRange.end}.csv`);
+    const filename = `journal-${dateRange.start}-${dateRange.end}`;
+    exportToCSV(exportData, `${filename}.csv`);
   }
 );

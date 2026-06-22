@@ -1,7 +1,7 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { RootState } from '../../../store';
 import { JournalEntry, DateRange } from '../../../types/accounting';
-import { fetchEntries, createEntry, updateEntry, deleteEntry } from './journalAsyncThunk';
+import { fetchEntries, createEntry, updateEntry, deleteEntry, importEntries } from './journalAsyncThunk';
 
 interface JournalState {
   entries: JournalEntry[];
@@ -46,6 +46,13 @@ const journalSlice = createSlice({
     },
     clearError: (state) => {
       state.error = null;
+    },
+    addImportedEntries: (state, action: PayloadAction<JournalEntry[]>) => {
+      action.payload.forEach(newEntry => {
+        if (!state.entries.some(e => e.id === newEntry.id)) {
+          state.entries.push(newEntry);
+        }
+      });
     }
   },
   extraReducers: (builder) => {
@@ -77,6 +84,19 @@ const journalSlice = createSlice({
       // Delete entry
       .addCase(deleteEntry.fulfilled, (state, action) => {
         state.entries = state.entries.filter(entry => entry.id !== action.payload);
+      })
+      // Import entries
+      .addCase(importEntries.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(importEntries.fulfilled, (state, action) => {
+        state.loading = false;
+        state.entries.push(...action.payload);
+      })
+      .addCase(importEntries.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload as string;
       });
   }
 });
@@ -106,5 +126,5 @@ export const selectTotals = (state: RootState) => {
   };
 };
 
-export const { setShowModal, setShowFilters, setEditingEntry, setDateRange, clearError } = journalSlice.actions;
+export const { setShowModal, setShowFilters, setEditingEntry, setDateRange, clearError, addImportedEntries } = journalSlice.actions;
 export default journalSlice.reducer;
