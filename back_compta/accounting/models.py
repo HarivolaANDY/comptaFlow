@@ -6,7 +6,7 @@ from django.conf import settings
 class Account(models.Model):
 	# Owner / utilisateur auquel appartient ce compte
 	owner = models.ForeignKey(settings.AUTH_USER_MODEL, related_name='accounts', on_delete=models.CASCADE, null=True, blank=True)
-	numero = models.CharField(max_length=20)  # Numéro de compte (ex: 411000)
+	numero = models.CharField(max_length=20)  # Numéro de compte (ex: 41100)
 	intitule = models.CharField(max_length=100)  # Intitulé du compte
 	classe = models.IntegerField()  # Classe comptable (1 à 8)
 	TYPE_CHOICES = [
