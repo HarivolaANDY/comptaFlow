@@ -19,7 +19,7 @@ from .commands import (
     CreateSnapshotCommand, CreatePartnerSnapshotCommand
 )
 from .exceptions import NegativeRemainingAmount
-from .events import EventBus, OpenItemCreatedEvent, RemainingAmountUpdatedEvent
+from .events import EventBus, RemainingAmountUpdatedEvent
 
 
 class OpenItemEngine:
@@ -32,51 +32,52 @@ class OpenItemEngine:
     def create_open_item(self, command: CreateOpenItemCommand) -> PosteOuvert:
         """
         Crée un nouveau poste ouvert à partir d'un document financier validé.
-        Cette opération est idempotente.
+        Cette opération est idempotente et déléguée à InvoiceService.
         """
-        # Idempotence: si un poste ouvert existe déjà pour ce document source, le retourner
         existing = PosteOuvert.objects.filter(document_source_id=command.document_id).first()
         if existing:
             return existing
 
-        # Récupération du document financier
         document = get_object_or_404(DocumentFinancier, id=command.document_id)
+        from .invoice_service import InvoiceService
+        return InvoiceService.create_open_item_from_document(document)
 
-        # Validation métier
-        from .validation_service import ValidationService
-        ValidationService.validate_document_for_open_item(document)
-
-        # Détermination du type de PosteOuvert
-        type_mapping = {
-            'FACTURE': 'CREANCE',
-            'FACTURE_FOURNISSEUR': 'DETTE',
-            'AVOIR': 'AVOIR',
-            'ACOMPTE': 'ACOMPTE',
-            'AJUSTEMENT': 'AJUSTEMENT',
-        }
-        poste_type = type_mapping.get(document.type_document, 'CREANCE')
-
-        # Création de l'OpenItem
-        poste = PosteOuvert.objects.create(
-            partenaire=document.partenaire,
-            document_source=document,
-            type=poste_type,
-            montant_original=document.montant_total,
-            montant_restant=document.montant_total,
-            date_emission=document.date_emission,
-            date_echeance=document.date_echeance,
-            statut='OUVERT'
+    @transaction.atomic
+    def allocate_payment(self, command: AllocatePaymentCommand) -> AffectationPaiement:
+        """
+        Crée une affectation de paiement pour un PosteOuvert.
+        Délégué à AllocationService.
+        """
+        payment = get_object_or_404(Paiement, id=command.payment_id)
+        open_item = get_object_or_404(PosteOuvert, id=command.open_item_id)
+        from .allocation_service import AllocationService
+        return AllocationService.allocate(
+            payment=payment,
+            open_item=open_item,
+            amount=command.amount,
+            user=command.user_id,
+            notes=command.notes
         )
 
-        # Publication de l'événement de domaine
-        EventBus.publish(OpenItemCreatedEvent(
-            open_item_id=poste.id,
-            document_id=document.id,
-            partenaire_id=document.partenaire.id,
-            montant=document.montant_total
-        ))
+    @transaction.atomic
+    def remove_allocation(self, command: RemoveAllocationCommand) -> AffectationPaiement:
+        """
+        Supprime une affectation de paiement.
+        Délégué à AllocationService.
+        """
+        allocation = get_object_or_404(AffectationPaiement, id=command.allocation_id)
+        from .allocation_service import AllocationService
+        return AllocationService.remove_allocation(allocation)
 
-        return poste
+    @transaction.atomic
+    def reverse_payment(self, command: ReversePaymentCommand) -> Paiement:
+        """
+        Annule un paiement et supprime toutes ses affectations.
+        Délégué à PaymentService.
+        """
+        payment = get_object_or_404(Paiement, id=command.payment_id)
+        from .payment_service import PaymentService
+        return PaymentService.reverse_payment(payment, command.reason)
 
     @transaction.atomic
     def update_remaining_amount(self, command: UpdateRemainingAmountCommand) -> Decimal:
@@ -132,18 +133,6 @@ class OpenItemEngine:
 
     @transaction.atomic
     def reopen_open_item(self, command: ReopenOpenItemCommand) -> PosteOuvert:
-        raise NotImplementedError()
-
-    @transaction.atomic
-    def allocate_payment(self, command: AllocatePaymentCommand) -> AffectationPaiement:
-        raise NotImplementedError()
-
-    @transaction.atomic
-    def remove_allocation(self, command: RemoveAllocationCommand) -> AffectationPaiement:
-        raise NotImplementedError()
-
-    @transaction.atomic
-    def reverse_payment(self, command: ReversePaymentCommand) -> Paiement:
         raise NotImplementedError()
 
     @transaction.atomic

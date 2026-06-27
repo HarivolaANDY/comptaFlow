@@ -8,6 +8,14 @@ class ValidationException(OpenItemException):
     """Exception levée lors d'une validation métier échouée."""
     pass
 
+class PaymentNotConfirmed(ValidationException):
+    """Le paiement n'est pas dans l'état CONFIRME."""
+    pass
+
+class PaymentTooLarge(ValidationException):
+    """Le montant des allocations dépasse le montant total du paiement."""
+    pass
+
 class DocumentNotValidated(ValidationException):
     """Le document financier n'est pas validé."""
     pass
