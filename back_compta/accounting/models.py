@@ -1,6 +1,7 @@
 from django.db import models
 from django.conf import settings
 
+
 # Modèle Django pour un compte comptable
 class Account(models.Model):
 	# Owner / utilisateur auquel appartient ce compte
@@ -20,6 +21,9 @@ class Account(models.Model):
 	type = models.CharField(max_length=20, choices=TYPE_CHOICES)  # Type de compte
 	nature = models.CharField(max_length=100, blank=True, null=True)  # Nature (optionnel)
 	soldeInitial = models.DecimalField(max_digits=12, decimal_places=2, default=0)  # Solde initial
+	est_actif = models.BooleanField(default=True)
+	created_at = models.DateTimeField(auto_now_add=True, null=True)
+	updated_at = models.DateTimeField(auto_now=True, null=True)
 
 	def __str__(self):
 		return f"{self.numero} - {self.intitule}"
@@ -35,6 +39,20 @@ class JournalEntry(models.Model):
 	nature = models.CharField(max_length=100, blank=True, null=True)  # Nature de l'opération (optionnel)
 	created_at = models.DateTimeField(auto_now_add=True)  # Date de création
 	updated_at = models.DateTimeField(auto_now=True)  # Date de modification
+	STATUT_CHOICES = [
+		('BROUILLON', 'Brouillon'),
+		('POSTE', 'Posté'),
+		('ANNULE', 'Annulé'),
+	]
+	statut = models.CharField(max_length=20, choices=STATUT_CHOICES, default='POSTE')
+	document_source = models.ForeignKey(
+		'creance.DocumentFinancier',
+		null=True,
+		blank=True,
+		on_delete=models.PROTECT,
+		related_name='ecritures_journal'
+	)
+	poste_le = models.DateTimeField(null=True, blank=True)
 
 	def __str__(self):
 		return f"{self.numero_ecriture} - {self.libelle}"
@@ -50,6 +68,14 @@ class TransactionLine(models.Model):
 	calculatedAmount = models.DecimalField(max_digits=12, decimal_places=2, default=0)  # Montant calculé
 	percentage = models.FloatField(default=0)  # Pourcentage
 	nature = models.CharField(max_length=100, blank=True, null=True)  # Nature (optionnel)
+	partenaire = models.ForeignKey(
+		'creance.Partenaire',
+		null=True,
+		blank=True,
+		on_delete=models.PROTECT,
+		related_name='lignes_transaction'
+	)
+	description = models.CharField(max_length=255, null=True, blank=True)
 
 	def __str__(self):
 		return f"Ligne {self.id} - Compte {self.account.numero}"

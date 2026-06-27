@@ -50,7 +50,9 @@ INSTALLED_APPS = [
     # App utilisateurs pour l'auth
     'users',
     # App pour le chatbot
-    'chatbot'
+    'chatbot',
+    # App pour la créance
+    'creance',
 ]
 
 MIDDLEWARE = [
