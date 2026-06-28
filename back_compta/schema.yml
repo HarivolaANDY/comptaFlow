@@ -1,0 +1,3126 @@
+openapi: 3.0.3
+info:
+  title: OpenItem Engine API
+  version: 1.0.0
+  description: API de gestion des créances, litiges, relances et provisions
+paths:
+  /api/accounts/:
+    get:
+      operationId: accounts_retrieve
+      tags:
+      - accounts
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+    post:
+      operationId: accounts_create
+      tags:
+      - accounts
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+    put:
+      operationId: accounts_update
+      tags:
+      - accounts
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+    delete:
+      operationId: accounts_destroy
+      tags:
+      - accounts
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '204':
+          description: No response body
+  /api/accounts/{id}/:
+    get:
+      operationId: accounts_retrieve_2
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - accounts
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+    post:
+      operationId: accounts_create_2
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - accounts
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+    put:
+      operationId: accounts_update_2
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - accounts
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+    delete:
+      operationId: accounts_destroy_2
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - accounts
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '204':
+          description: No response body
+  /api/accounts/import_pcg/:
+    post:
+      operationId: accounts_import_pcg_create
+      tags:
+      - accounts
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/api/token/:
+    post:
+      operationId: api_token_create
+      description: |-
+        Takes a set of user credentials and returns an access and refresh JSON web
+        token pair to prove the authentication of those credentials.
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MyTokenObtainPair'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MyTokenObtainPair'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MyTokenObtainPair'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MyTokenObtainPair'
+          description: ''
+  /api/api/token/refresh/:
+    post:
+      operationId: api_token_refresh_create
+      description: |-
+        Takes a refresh type JSON web token and returns an access type JSON web
+        token if the refresh token is valid.
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TokenRefresh'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TokenRefresh'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TokenRefresh'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenRefresh'
+          description: ''
+  /api/auth/login/:
+    post:
+      operationId: auth_login_create
+      tags:
+      - auth
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/auth/logout/:
+    post:
+      operationId: auth_logout_create
+      tags:
+      - auth
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/auth/me/:
+    get:
+      operationId: auth_me_retrieve
+      tags:
+      - auth
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/auth/register/:
+    post:
+      operationId: auth_register_create
+      tags:
+      - auth
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/auth/signup/:
+    post:
+      operationId: auth_signup_create
+      tags:
+      - auth
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/auth/token/:
+    post:
+      operationId: auth_token_create
+      description: |-
+        Takes a set of user credentials and returns an access and refresh JSON web
+        token pair to prove the authentication of those credentials.
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MyTokenObtainPair'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MyTokenObtainPair'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MyTokenObtainPair'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MyTokenObtainPair'
+          description: ''
+  /api/chat/:
+    post:
+      operationId: chat_create
+      tags:
+      - chat
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/chat/history/{session_id}/:
+    get:
+      operationId: chat_history_retrieve
+      description: Vue pour récupérer l'historique des conversations
+      parameters:
+      - in: path
+        name: session_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - chat
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/conversations/:
+    get:
+      operationId: conversations_retrieve
+      description: Vue pour lister toutes les conversations
+      tags:
+      - conversations
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/conversations/clean/:
+    get:
+      operationId: conversations_clean_retrieve
+      tags:
+      - conversations
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          description: No response body
+    post:
+      operationId: conversations_clean_create
+      tags:
+      - conversations
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/conversations/create/:
+    post:
+      operationId: conversations_create_create
+      description: Vue pour créer une nouvelle conversation
+      tags:
+      - conversations
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/entries/:
+    get:
+      operationId: entries_retrieve
+      tags:
+      - entries
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+    post:
+      operationId: entries_create
+      tags:
+      - entries
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+    put:
+      operationId: entries_update
+      tags:
+      - entries
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+    delete:
+      operationId: entries_destroy
+      tags:
+      - entries
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '204':
+          description: No response body
+  /api/entries/{id}/:
+    get:
+      operationId: entries_retrieve_2
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - entries
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+    post:
+      operationId: entries_create_2
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - entries
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+    put:
+      operationId: entries_update_2
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - entries
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+    delete:
+      operationId: entries_destroy_2
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - entries
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '204':
+          description: No response body
+  /api/entries/bulk-import/:
+    post:
+      operationId: entries_bulk_import_create
+      tags:
+      - entries
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/entries/import-excel/:
+    post:
+      operationId: entries_import_excel_create
+      tags:
+      - entries
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/entries/import-json/:
+    post:
+      operationId: entries_import_json_create
+      description: |-
+        Importe des écritures depuis un JSON à plat (une ligne par compte).
+        Groupe par (date, reference, numero_ecriture, libelle) et valide l'équilibre débit/crédit
+        de chaque écriture avant insertion.
+      tags:
+      - entries
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/summary/:
+    get:
+      operationId: summary_retrieve
+      description: Endpoint pour des résumés comptables prédéfinis
+      tags:
+      - summary
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/creance/allocations/:
+    get:
+      operationId: v1_creance_allocations_list
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedAffectationPaiementList'
+          description: ''
+  /api/v1/creance/allocations/{id}/:
+    get:
+      operationId: v1_creance_allocations_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this affectation paiement.
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AffectationPaiement'
+          description: ''
+  /api/v1/creance/allocations/{id}/remove/:
+    post:
+      operationId: v1_creance_allocations_remove_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this affectation paiement.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AffectationPaiement'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AffectationPaiement'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AffectationPaiement'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AffectationPaiement'
+          description: ''
+  /api/v1/creance/disputes/:
+    get:
+      operationId: v1_creance_disputes_list
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: poste_ouvert
+        schema:
+          type: integer
+      - in: query
+        name: statut
+        schema:
+          type: string
+          enum:
+          - EN_EXAMEN
+          - OUVERT
+          - REJETE
+          - RESOLU
+        description: |-
+          * `OUVERT` - Ouvert
+          * `EN_EXAMEN` - En examen
+          * `RESOLU` - Résolu
+          * `REJETE` - Rejeté
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedLitigeList'
+          description: ''
+  /api/v1/creance/disputes/{id}/:
+    get:
+      operationId: v1_creance_disputes_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this litige.
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Litige'
+          description: ''
+  /api/v1/creance/disputes/{id}/resolve/:
+    post:
+      operationId: v1_creance_disputes_resolve_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this litige.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Litige'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Litige'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Litige'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Litige'
+          description: ''
+  /api/v1/creance/documents/:
+    get:
+      operationId: v1_creance_documents_list
+      parameters:
+      - in: query
+        name: date_echeance_after
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: date_echeance_before
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: date_emission_after
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: date_emission_before
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: montant_max
+        schema:
+          type: number
+      - in: query
+        name: montant_min
+        schema:
+          type: number
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: partenaire
+        schema:
+          type: integer
+      - in: query
+        name: reference
+        schema:
+          type: string
+      - in: query
+        name: statut
+        schema:
+          type: string
+          enum:
+          - ANNULE
+          - BROUILLON
+          - VALIDE
+        description: |-
+          * `BROUILLON` - Brouillon
+          * `VALIDE` - Validé
+          * `ANNULE` - Annulé
+      - in: query
+        name: type_document
+        schema:
+          type: string
+          enum:
+          - ACOMPTE
+          - AJUSTEMENT
+          - AVOIR
+          - FACTURE
+          - FACTURE_FOURNISSEUR
+        description: |-
+          * `FACTURE` - Facture client
+          * `AVOIR` - Avoir
+          * `ACOMPTE` - Acompte
+          * `FACTURE_FOURNISSEUR` - Facture fournisseur
+          * `AJUSTEMENT` - Ajustement
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedDocumentFinancierList'
+          description: ''
+  /api/v1/creance/documents/{id}/:
+    get:
+      operationId: v1_creance_documents_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this document financier.
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentFinancier'
+          description: ''
+  /api/v1/creance/open-items/:
+    get:
+      operationId: v1_creance_open_items_list
+      parameters:
+      - in: query
+        name: date_echeance_after
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: date_echeance_before
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: date_emission_after
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: date_emission_before
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: est_en_retard
+        schema:
+          type: boolean
+      - in: query
+        name: montant_restant_max
+        schema:
+          type: number
+      - in: query
+        name: montant_restant_min
+        schema:
+          type: number
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: partenaire
+        schema:
+          type: integer
+      - in: query
+        name: partenaire_nom
+        schema:
+          type: string
+      - in: query
+        name: statut
+        schema:
+          type: string
+          enum:
+          - ANNULE
+          - IRRECOUV
+          - LITIGE
+          - OUVERT
+          - PARTIEL
+          - SOLDE
+        description: |-
+          * `OUVERT` - Ouvert
+          * `PARTIEL` - Partiellement réglé
+          * `SOLDE` - Soldé
+          * `LITIGE` - En litige
+          * `IRRECOUV` - Passé en perte
+          * `ANNULE` - Annulé
+      - in: query
+        name: type
+        schema:
+          type: string
+          enum:
+          - ACOMPTE
+          - AJUSTEMENT
+          - AVOIR
+          - CREANCE
+          - DETTE
+        description: |-
+          * `CREANCE` - Créance
+          * `DETTE` - Dette
+          * `ACOMPTE` - Acompte
+          * `AVOIR` - Avoir
+          * `AJUSTEMENT` - Ajustement
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedPosteOuvertList'
+          description: ''
+  /api/v1/creance/open-items/{id}/:
+    get:
+      operationId: v1_creance_open_items_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this poste ouvert.
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PosteOuvertDetail'
+          description: ''
+  /api/v1/creance/open-items/{id}/aging/:
+    get:
+      operationId: v1_creance_open_items_aging_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this poste ouvert.
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PosteOuvert'
+          description: ''
+  /api/v1/creance/open-items/{id}/allocate/:
+    post:
+      operationId: v1_creance_open_items_allocate_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this poste ouvert.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PosteOuvert'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PosteOuvert'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PosteOuvert'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PosteOuvert'
+          description: ''
+  /api/v1/creance/open-items/{id}/cancel/:
+    post:
+      operationId: v1_creance_open_items_cancel_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this poste ouvert.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PosteOuvert'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PosteOuvert'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PosteOuvert'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PosteOuvert'
+          description: ''
+  /api/v1/creance/open-items/{id}/dispute/:
+    post:
+      operationId: v1_creance_open_items_dispute_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this poste ouvert.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PosteOuvert'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PosteOuvert'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PosteOuvert'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PosteOuvert'
+          description: ''
+  /api/v1/creance/open-items/{id}/evaluate_provision/:
+    post:
+      operationId: v1_creance_open_items_evaluate_provision_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this poste ouvert.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PosteOuvert'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PosteOuvert'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PosteOuvert'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PosteOuvert'
+          description: ''
+  /api/v1/creance/open-items/{id}/reopen/:
+    post:
+      operationId: v1_creance_open_items_reopen_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this poste ouvert.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PosteOuvert'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PosteOuvert'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PosteOuvert'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PosteOuvert'
+          description: ''
+  /api/v1/creance/open-items/{id}/snapshot/:
+    post:
+      operationId: v1_creance_open_items_snapshot_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this poste ouvert.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PosteOuvert'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PosteOuvert'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PosteOuvert'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PosteOuvert'
+          description: ''
+  /api/v1/creance/open-items/{id}/update_status/:
+    post:
+      operationId: v1_creance_open_items_update_status_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this poste ouvert.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PosteOuvert'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PosteOuvert'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PosteOuvert'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PosteOuvert'
+          description: ''
+  /api/v1/creance/open-items/{id}/write_off/:
+    post:
+      operationId: v1_creance_open_items_write_off_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this poste ouvert.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PosteOuvert'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PosteOuvert'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PosteOuvert'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PosteOuvert'
+          description: ''
+  /api/v1/creance/open-items/create_from_document/:
+    post:
+      operationId: v1_creance_open_items_create_from_document_create
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PosteOuvert'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PosteOuvert'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PosteOuvert'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PosteOuvert'
+          description: ''
+  /api/v1/creance/partners/:
+    get:
+      operationId: v1_creance_partners_list
+      parameters:
+      - in: query
+        name: code
+        schema:
+          type: string
+      - in: query
+        name: est_actif
+        schema:
+          type: boolean
+      - in: query
+        name: nom
+        schema:
+          type: string
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: type_partenaire
+        schema:
+          type: string
+          enum:
+          - CLIENT
+          - FOURNISSEUR
+          - LES_DEUX
+        description: |-
+          * `CLIENT` - Client
+          * `FOURNISSEUR` - Fournisseur
+          * `LES_DEUX` - Client et Fournisseur
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedPartenaireList'
+          description: ''
+  /api/v1/creance/partners/{id}/:
+    get:
+      operationId: v1_creance_partners_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this partenaire.
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Partenaire'
+          description: ''
+  /api/v1/creance/partners/{id}/balance/:
+    get:
+      operationId: v1_creance_partners_balance_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this partenaire.
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Partenaire'
+          description: ''
+  /api/v1/creance/partners/{id}/open_items/:
+    get:
+      operationId: v1_creance_partners_open_items_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this partenaire.
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Partenaire'
+          description: ''
+  /api/v1/creance/payments/:
+    get:
+      operationId: v1_creance_payments_list
+      parameters:
+      - in: query
+        name: date_paiement_after
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: date_paiement_before
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: montant_max
+        schema:
+          type: number
+      - in: query
+        name: montant_min
+        schema:
+          type: number
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: partenaire
+        schema:
+          type: integer
+      - in: query
+        name: statut
+        schema:
+          type: string
+          enum:
+          - ANNULE
+          - CONFIRME
+          - EN_ATTENTE
+        description: |-
+          * `EN_ATTENTE` - En attente
+          * `CONFIRME` - Confirmé
+          * `ANNULE` - Annulé
+      - in: query
+        name: type_paiement
+        schema:
+          type: string
+          enum:
+          - ENTRANT
+          - SORTANT
+        description: |-
+          * `ENTRANT` - Entrant (Encaissement)
+          * `SORTANT` - Sortant (Décaissement)
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedPaiementList'
+          description: ''
+    post:
+      operationId: v1_creance_payments_create
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PaiementCreateInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PaiementCreateInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PaiementCreateInput'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaiementCreateInput'
+          description: ''
+  /api/v1/creance/payments/{id}/:
+    get:
+      operationId: v1_creance_payments_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this paiement.
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Paiement'
+          description: ''
+    put:
+      operationId: v1_creance_payments_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this paiement.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Paiement'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Paiement'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Paiement'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Paiement'
+          description: ''
+    patch:
+      operationId: v1_creance_payments_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this paiement.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedPaiement'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedPaiement'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedPaiement'
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Paiement'
+          description: ''
+    delete:
+      operationId: v1_creance_payments_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this paiement.
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '204':
+          description: No response body
+  /api/v1/creance/payments/{id}/reverse/:
+    post:
+      operationId: v1_creance_payments_reverse_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this paiement.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Paiement'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Paiement'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Paiement'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Paiement'
+          description: ''
+  /api/v1/creance/provisions/entries/:
+    get:
+      operationId: v1_creance_provisions_entries_list
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedEcritureProvisionList'
+          description: ''
+  /api/v1/creance/provisions/entries/{id}/:
+    get:
+      operationId: v1_creance_provisions_entries_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this ecriture provision.
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EcritureProvision'
+          description: ''
+  /api/v1/creance/provisions/evaluations/:
+    get:
+      operationId: v1_creance_provisions_evaluations_list
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: poste_ouvert
+        schema:
+          type: integer
+      - in: query
+        name: taux_risque_max
+        schema:
+          type: number
+      - in: query
+        name: taux_risque_min
+        schema:
+          type: number
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedEvaluationProvisionList'
+          description: ''
+  /api/v1/creance/provisions/evaluations/{id}/:
+    get:
+      operationId: v1_creance_provisions_evaluations_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this evaluation provision.
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EvaluationProvision'
+          description: ''
+  /api/v1/creance/provisions/evaluations/{id}/create_entry/:
+    post:
+      operationId: v1_creance_provisions_evaluations_create_entry_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this evaluation provision.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EvaluationProvision'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EvaluationProvision'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EvaluationProvision'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EvaluationProvision'
+          description: ''
+  /api/v1/creance/reminders/:
+    get:
+      operationId: v1_creance_reminders_list
+      parameters:
+      - in: query
+        name: envoye
+        schema:
+          type: boolean
+      - in: query
+        name: niveau
+        schema:
+          type: integer
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: poste_ouvert
+        schema:
+          type: integer
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedRelanceList'
+          description: ''
+  /api/v1/creance/reminders/{id}/:
+    get:
+      operationId: v1_creance_reminders_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this relance.
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Relance'
+          description: ''
+  /api/v1/creance/reminders/generate/:
+    post:
+      operationId: v1_creance_reminders_generate_create
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Relance'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Relance'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Relance'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Relance'
+          description: ''
+  /api/v1/creance/snapshots/:
+    get:
+      operationId: v1_creance_snapshots_list
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedHistoriquePosteOuvertList'
+          description: ''
+  /api/v1/creance/snapshots/{id}/:
+    get:
+      operationId: v1_creance_snapshots_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this historique poste ouvert.
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HistoriquePosteOuvert'
+          description: ''
+  /api/v1/creance/snapshots/partner/:
+    post:
+      operationId: v1_creance_snapshots_partner_create
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HistoriquePosteOuvert'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/HistoriquePosteOuvert'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/HistoriquePosteOuvert'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HistoriquePosteOuvert'
+          description: ''
+  /api/v1/creance/writeoffs/:
+    get:
+      operationId: v1_creance_writeoffs_list
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedPassationPerteList'
+          description: ''
+  /api/v1/creance/writeoffs/{id}/:
+    get:
+      operationId: v1_creance_writeoffs_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this passation perte.
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PassationPerte'
+          description: ''
+components:
+  schemas:
+    AccountSimple:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        numero:
+          type: string
+          readOnly: true
+        intitule:
+          type: string
+          readOnly: true
+        classe:
+          type: integer
+          readOnly: true
+        type:
+          allOf:
+          - $ref: '#/components/schemas/AccountSimpleTypeEnum'
+          readOnly: true
+        nature:
+          type: string
+          readOnly: true
+          nullable: true
+      required:
+      - classe
+      - id
+      - intitule
+      - nature
+      - numero
+      - type
+    AccountSimpleTypeEnum:
+      enum:
+      - Actif
+      - Passif
+      - Actif/Passif
+      - Charge
+      - Produit
+      - TVA
+      - Autre
+      type: string
+      description: |-
+        * `Actif` - Actif
+        * `Passif` - Passif
+        * `Actif/Passif` - Actif/Passif
+        * `Charge` - Charge
+        * `Produit` - Produit
+        * `TVA` - TVA
+        * `Autre` - Autre
+    AffectationPaiement:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        paiement:
+          type: integer
+        poste_ouvert:
+          type: integer
+        montant_affecte:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - montant_affecte
+      - paiement
+      - poste_ouvert
+    CanalEnum:
+      enum:
+      - EMAIL
+      - SMS
+      - APPEL
+      type: string
+      description: |-
+        * `EMAIL` - Email
+        * `SMS` - SMS
+        * `APPEL` - Appel téléphonique
+    DocumentFinancier:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        partenaire:
+          type: integer
+        type_document:
+          $ref: '#/components/schemas/TypeDocumentEnum'
+        reference:
+          type: string
+          maxLength: 50
+        date_emission:
+          type: string
+          format: date
+        date_echeance:
+          type: string
+          format: date
+          nullable: true
+        montant_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+        statut:
+          $ref: '#/components/schemas/DocumentFinancierStatutEnum'
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - date_emission
+      - id
+      - montant_total
+      - partenaire
+      - reference
+      - type_document
+      - updated_at
+    DocumentFinancierStatutEnum:
+      enum:
+      - BROUILLON
+      - VALIDE
+      - ANNULE
+      type: string
+      description: |-
+        * `BROUILLON` - Brouillon
+        * `VALIDE` - Validé
+        * `ANNULE` - Annulé
+    EcritureProvision:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        evaluation:
+          type: integer
+        ecriture_journal:
+          type: integer
+        ecriture_details:
+          allOf:
+          - $ref: '#/components/schemas/JournalEntrySimple'
+          readOnly: true
+        montant:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - ecriture_details
+      - ecriture_journal
+      - evaluation
+      - id
+      - montant
+    EvaluationProvision:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        poste_ouvert:
+          type: integer
+        date_evaluation:
+          type: string
+          format: date
+        taux_risque:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+        montant_calcule:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+        notes:
+          type: string
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - date_evaluation
+      - id
+      - montant_calcule
+      - poste_ouvert
+      - taux_risque
+    HistoriquePosteOuvert:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        poste_ouvert:
+          type: integer
+        date_snapshot:
+          type: string
+          format: date
+        montant_restant:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+        jours_anciennete:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: -9223372036854775808
+          format: int64
+        statut:
+          type: string
+          maxLength: 20
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - date_snapshot
+      - id
+      - jours_anciennete
+      - montant_restant
+      - poste_ouvert
+      - statut
+    JournalEntrySimple:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        date:
+          type: string
+          format: date
+          readOnly: true
+        libelle:
+          type: string
+          readOnly: true
+        reference:
+          type: string
+          readOnly: true
+          nullable: true
+        numeroEcriture:
+          type: string
+          readOnly: true
+        nature:
+          type: string
+          readOnly: true
+          nullable: true
+        statut:
+          allOf:
+          - $ref: '#/components/schemas/JournalEntrySimpleStatutEnum'
+          readOnly: true
+      required:
+      - date
+      - id
+      - libelle
+      - nature
+      - numeroEcriture
+      - reference
+      - statut
+    JournalEntrySimpleStatutEnum:
+      enum:
+      - BROUILLON
+      - POSTE
+      - ANNULE
+      type: string
+      description: |-
+        * `BROUILLON` - Brouillon
+        * `POSTE` - Posté
+        * `ANNULE` - Annulé
+    Litige:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        poste_ouvert:
+          type: integer
+        montant_conteste:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+        motif:
+          type: string
+        statut:
+          $ref: '#/components/schemas/LitigeStatutEnum'
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - montant_conteste
+      - motif
+      - poste_ouvert
+    LitigeStatutEnum:
+      enum:
+      - OUVERT
+      - EN_EXAMEN
+      - RESOLU
+      - REJETE
+      type: string
+      description: |-
+        * `OUVERT` - Ouvert
+        * `EN_EXAMEN` - En examen
+        * `RESOLU` - Résolu
+        * `REJETE` - Rejeté
+    MyTokenObtainPair:
+      type: object
+      description: Customize the token payload to include the user's role.
+      properties:
+        email:
+          type: string
+          writeOnly: true
+        password:
+          type: string
+          writeOnly: true
+      required:
+      - email
+      - password
+    PaginatedAffectationPaiementList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/AffectationPaiement'
+    PaginatedDocumentFinancierList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/DocumentFinancier'
+    PaginatedEcritureProvisionList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/EcritureProvision'
+    PaginatedEvaluationProvisionList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/EvaluationProvision'
+    PaginatedHistoriquePosteOuvertList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/HistoriquePosteOuvert'
+    PaginatedLitigeList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Litige'
+    PaginatedPaiementList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Paiement'
+    PaginatedPartenaireList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Partenaire'
+    PaginatedPassationPerteList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/PassationPerte'
+    PaginatedPosteOuvertList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/PosteOuvert'
+    PaginatedRelanceList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Relance'
+    Paiement:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        partenaire:
+          type: integer
+        partenaire_nom:
+          type: string
+          readOnly: true
+        reference:
+          type: string
+          maxLength: 50
+        type_paiement:
+          $ref: '#/components/schemas/TypePaiementEnum'
+        date_paiement:
+          type: string
+          format: date
+        montant:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+        montant_alloue:
+          type: string
+          readOnly: true
+        statut:
+          $ref: '#/components/schemas/StatutAa0Enum'
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - date_paiement
+      - id
+      - montant
+      - montant_alloue
+      - partenaire
+      - partenaire_nom
+      - reference
+      - type_paiement
+      - updated_at
+    PaiementCreateInput:
+      type: object
+      properties:
+        partenaire:
+          type: integer
+        reference:
+          type: string
+          maxLength: 50
+        type_paiement:
+          $ref: '#/components/schemas/TypePaiementEnum'
+        date_paiement:
+          type: string
+          format: date
+        montant:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+        statut:
+          $ref: '#/components/schemas/StatutAa0Enum'
+      required:
+      - date_paiement
+      - montant
+      - partenaire
+      - reference
+      - type_paiement
+    Partenaire:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        compte:
+          type: integer
+        compte_details:
+          allOf:
+          - $ref: '#/components/schemas/AccountSimple'
+          readOnly: true
+        code:
+          type: string
+          maxLength: 50
+        nom:
+          type: string
+          maxLength: 255
+        type_partenaire:
+          $ref: '#/components/schemas/TypePartenaireEnum'
+        email:
+          type: string
+          format: email
+          nullable: true
+          maxLength: 254
+        telephone:
+          type: string
+          nullable: true
+          maxLength: 50
+        adresse:
+          type: string
+          nullable: true
+        identifiant_fiscal:
+          type: string
+          nullable: true
+          maxLength: 100
+        est_actif:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - code
+      - compte
+      - compte_details
+      - created_at
+      - id
+      - nom
+      - type_partenaire
+      - updated_at
+    PassationPerte:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        poste_ouvert:
+          type: integer
+        ecriture_journal:
+          type: integer
+        ecriture_details:
+          allOf:
+          - $ref: '#/components/schemas/JournalEntrySimple'
+          readOnly: true
+        montant:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+        motif:
+          type: string
+        date_passation:
+          type: string
+          format: date
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - date_passation
+      - ecriture_details
+      - ecriture_journal
+      - id
+      - montant
+      - motif
+      - poste_ouvert
+    PatchedPaiement:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        partenaire:
+          type: integer
+        partenaire_nom:
+          type: string
+          readOnly: true
+        reference:
+          type: string
+          maxLength: 50
+        type_paiement:
+          $ref: '#/components/schemas/TypePaiementEnum'
+        date_paiement:
+          type: string
+          format: date
+        montant:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+        montant_alloue:
+          type: string
+          readOnly: true
+        statut:
+          $ref: '#/components/schemas/StatutAa0Enum'
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+    PosteOuvert:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        partenaire:
+          type: integer
+        partenaire_nom:
+          type: string
+          readOnly: true
+        document_source:
+          type: integer
+        document_reference:
+          type: string
+          readOnly: true
+        type:
+          $ref: '#/components/schemas/Type450Enum'
+        montant_original:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+        montant_restant:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+        date_emission:
+          type: string
+          format: date
+        date_echeance:
+          type: string
+          format: date
+          nullable: true
+        statut:
+          $ref: '#/components/schemas/StatutD07Enum'
+        aging_bucket:
+          type: string
+          readOnly: true
+        is_overdue:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - aging_bucket
+      - created_at
+      - date_emission
+      - document_reference
+      - document_source
+      - id
+      - is_overdue
+      - montant_original
+      - montant_restant
+      - partenaire
+      - partenaire_nom
+      - type
+      - updated_at
+    PosteOuvertDetail:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        partenaire:
+          type: integer
+        partenaire_nom:
+          type: string
+          readOnly: true
+        document_source:
+          type: integer
+        document_reference:
+          type: string
+          readOnly: true
+        type:
+          $ref: '#/components/schemas/Type450Enum'
+        montant_original:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+        montant_restant:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+        date_emission:
+          type: string
+          format: date
+        date_echeance:
+          type: string
+          format: date
+          nullable: true
+        statut:
+          $ref: '#/components/schemas/StatutD07Enum'
+        aging_bucket:
+          type: string
+          readOnly: true
+        is_overdue:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        partenaire_details:
+          allOf:
+          - $ref: '#/components/schemas/Partenaire'
+          readOnly: true
+        document_details:
+          allOf:
+          - $ref: '#/components/schemas/DocumentFinancier'
+          readOnly: true
+      required:
+      - aging_bucket
+      - created_at
+      - date_emission
+      - document_details
+      - document_reference
+      - document_source
+      - id
+      - is_overdue
+      - montant_original
+      - montant_restant
+      - partenaire
+      - partenaire_details
+      - partenaire_nom
+      - type
+      - updated_at
+    Relance:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        poste_ouvert:
+          type: integer
+        niveau:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: -9223372036854775808
+          format: int64
+        canal:
+          $ref: '#/components/schemas/CanalEnum'
+        prevu_le:
+          type: string
+          format: date
+        envoye_le:
+          type: string
+          format: date-time
+          nullable: true
+        notes:
+          type: string
+          nullable: true
+      required:
+      - canal
+      - id
+      - niveau
+      - poste_ouvert
+      - prevu_le
+    StatutAa0Enum:
+      enum:
+      - EN_ATTENTE
+      - CONFIRME
+      - ANNULE
+      type: string
+      description: |-
+        * `EN_ATTENTE` - En attente
+        * `CONFIRME` - Confirmé
+        * `ANNULE` - Annulé
+    StatutD07Enum:
+      enum:
+      - OUVERT
+      - PARTIEL
+      - SOLDE
+      - LITIGE
+      - IRRECOUV
+      - ANNULE
+      type: string
+      description: |-
+        * `OUVERT` - Ouvert
+        * `PARTIEL` - Partiellement réglé
+        * `SOLDE` - Soldé
+        * `LITIGE` - En litige
+        * `IRRECOUV` - Passé en perte
+        * `ANNULE` - Annulé
+    TokenRefresh:
+      type: object
+      properties:
+        access:
+          type: string
+          readOnly: true
+        refresh:
+          type: string
+          writeOnly: true
+      required:
+      - access
+      - refresh
+    Type450Enum:
+      enum:
+      - CREANCE
+      - DETTE
+      - ACOMPTE
+      - AVOIR
+      - AJUSTEMENT
+      type: string
+      description: |-
+        * `CREANCE` - Créance
+        * `DETTE` - Dette
+        * `ACOMPTE` - Acompte
+        * `AVOIR` - Avoir
+        * `AJUSTEMENT` - Ajustement
+    TypeDocumentEnum:
+      enum:
+      - FACTURE
+      - AVOIR
+      - ACOMPTE
+      - FACTURE_FOURNISSEUR
+      - AJUSTEMENT
+      type: string
+      description: |-
+        * `FACTURE` - Facture client
+        * `AVOIR` - Avoir
+        * `ACOMPTE` - Acompte
+        * `FACTURE_FOURNISSEUR` - Facture fournisseur
+        * `AJUSTEMENT` - Ajustement
+    TypePaiementEnum:
+      enum:
+      - ENTRANT
+      - SORTANT
+      type: string
+      description: |-
+        * `ENTRANT` - Entrant (Encaissement)
+        * `SORTANT` - Sortant (Décaissement)
+    TypePartenaireEnum:
+      enum:
+      - CLIENT
+      - FOURNISSEUR
+      - LES_DEUX
+      type: string
+      description: |-
+        * `CLIENT` - Client
+        * `FOURNISSEUR` - Fournisseur
+        * `LES_DEUX` - Client et Fournisseur
+  securitySchemes:
+    basicAuth:
+      type: http
+      scheme: basic
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: sessionid
