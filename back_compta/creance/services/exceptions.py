@@ -36,6 +36,10 @@ class NegativeAmount(ValidationException):
     """Le montant de l'opération est négatif ou nul."""
     pass
 
+class AmountTooLarge(ValidationException):
+    """Le montant contesté dépasse le montant restant du poste ouvert."""
+    pass
+
 class CurrencyMismatch(ValidationException):
     """Incohérence de devise entre le paiement et le poste ouvert."""
     pass
@@ -72,6 +76,14 @@ class ClosedOpenItem(StateException):
 
 class NotCancelled(StateException):
     """L'opération requiert que le poste ouvert soit annulé au préalable."""
+    pass
+
+class AlreadyOpen(StateException):
+    """Le poste ouvert est déjà dans l'état OUVERT."""
+    pass
+
+class HasPendingDispute(StateException):
+    """Le poste ouvert a un litige en cours non résolu."""
     pass
 
 
@@ -112,4 +124,9 @@ class JournalEntryCreationFailed(AccountingException):
 
 class NegativeRemainingAmount(AccountingException):
     """Le montant restant calculé est négatif, ce qui est strictement interdit."""
+    pass
+
+
+class SnapshotAlreadyExists(OpenItemException):
+    """Un snapshot existe déjà pour ce poste ou partenaire à cette date."""
     pass

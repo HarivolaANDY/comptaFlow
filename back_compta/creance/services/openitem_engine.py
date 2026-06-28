@@ -8,7 +8,7 @@ from creance.models import (
     PosteOuvert, AffectationPaiement, Paiement, Litige,
     EvaluationProvision, EcritureProvision, PassationPerte,
     Relance, HistoriquePosteOuvert, HistoriqueSoldePartenaire,
-    DocumentFinancier
+    DocumentFinancier, Partenaire
 )
 from .commands import (
     CreateOpenItemCommand, CancelOpenItemCommand, ReopenOpenItemCommand,
@@ -18,8 +18,13 @@ from .commands import (
     WriteOffCommand, ComputeAgingCommand, GenerateRemindersCommand,
     CreateSnapshotCommand, CreatePartnerSnapshotCommand
 )
-from .exceptions import NegativeRemainingAmount
-from .events import EventBus, RemainingAmountUpdatedEvent
+from .exceptions import (
+    NegativeRemainingAmount, AlreadyCancelled, HasAllocations, NotCancelled
+)
+from .events import (
+    EventBus, RemainingAmountUpdatedEvent,
+    OpenItemCancelledEvent, OpenItemReopenedEvent,
+)
 
 
 class OpenItemEngine:
@@ -129,43 +134,103 @@ class OpenItemEngine:
 
     @transaction.atomic
     def cancel_open_item(self, command: CancelOpenItemCommand) -> PosteOuvert:
-        raise NotImplementedError()
+        open_item = get_object_or_404(PosteOuvert, id=command.open_item_id)
+
+        if open_item.statut == 'ANNULE':
+            raise AlreadyCancelled(
+                f"Le poste ouvert {open_item.id} est déjà annulé."
+            )
+        if open_item.affectations.exists():
+            raise HasAllocations(
+                f"Le poste ouvert {open_item.id} a des allocations actives. "
+                f"Supprimez-les avant d'annuler."
+            )
+
+        open_item.statut = 'ANNULE'
+        open_item.save(update_fields=['statut', 'updated_at'])
+
+        EventBus.publish(OpenItemCancelledEvent(
+            open_item_id=open_item.id,
+            reason=command.reason,
+        ))
+
+        return open_item
 
     @transaction.atomic
     def reopen_open_item(self, command: ReopenOpenItemCommand) -> PosteOuvert:
-        raise NotImplementedError()
+        open_item = get_object_or_404(PosteOuvert, id=command.open_item_id)
+
+        if open_item.statut != 'ANNULE':
+            raise NotCancelled(
+                f"Le poste ouvert {open_item.id} n'est pas annulé "
+                f"(statut actuel : {open_item.statut})."
+            )
+
+        open_item.statut = 'OUVERT'
+        open_item.save(update_fields=['statut', 'updated_at'])
+
+        from .status_service import StatusService
+        StatusService.update_status(open_item)
+
+        EventBus.publish(OpenItemReopenedEvent(
+            open_item_id=open_item.id,
+        ))
+
+        return open_item
 
     @transaction.atomic
     def create_dispute(self, command: CreateDisputeCommand) -> Litige:
-        raise NotImplementedError()
+        open_item = get_object_or_404(PosteOuvert, id=command.open_item_id)
+        from .dispute_service import DisputeService
+        return DisputeService.create_dispute(open_item, command.amount, command.reason)
 
     @transaction.atomic
     def resolve_dispute(self, command: ResolveDisputeCommand) -> Litige:
-        raise NotImplementedError()
+        dispute = get_object_or_404(Litige, id=command.dispute_id)
+        from .dispute_service import DisputeService
+        return DisputeService.resolve_dispute(dispute, command.resolution)
 
     @transaction.atomic
     def evaluate_provision(self, command: EvaluateProvisionCommand) -> EvaluationProvision:
-        raise NotImplementedError()
+        open_item = get_object_or_404(PosteOuvert, id=command.open_item_id)
+        from .provision_service import ProvisionService
+        return ProvisionService.evaluate_provision(open_item, command.risk_rate, command.notes)
 
     @transaction.atomic
     def create_provision_entry(self, command: CreateProvisionEntryCommand) -> EcritureProvision:
-        raise NotImplementedError()
+        evaluation = get_object_or_404(EvaluationProvision, id=command.evaluation_id)
+        from .provision_service import ProvisionService
+        return ProvisionService.create_provision_entry(evaluation)
 
     @transaction.atomic
     def write_off(self, command: WriteOffCommand) -> PassationPerte:
-        raise NotImplementedError()
+        open_item = get_object_or_404(PosteOuvert, id=command.open_item_id)
+        from .writeoff_service import WriteOffService
+        return WriteOffService.write_off(open_item, command.reason)
 
     def compute_aging(self, command: ComputeAgingCommand) -> dict:
-        raise NotImplementedError()
+        open_item = get_object_or_404(PosteOuvert, id=command.open_item_id)
+        from .aging_service import AgingService
+        result = AgingService.compute_aging(open_item, command.reference_date)
+        return {
+            'days_overdue': result.days_overdue,
+            'bucket': result.bucket,
+            'is_overdue': result.is_overdue,
+        }
 
     @transaction.atomic
     def generate_reminders(self, command: GenerateRemindersCommand) -> List[Relance]:
-        raise NotImplementedError()
+        from .reminder_service import ReminderService
+        return ReminderService.generate_reminders(command.reference_date)
 
     @transaction.atomic
     def create_snapshot(self, command: CreateSnapshotCommand) -> HistoriquePosteOuvert:
-        raise NotImplementedError()
+        open_item = get_object_or_404(PosteOuvert, id=command.open_item_id)
+        from .snapshot_service import SnapshotService
+        return SnapshotService.create_snapshot(open_item, command.snapshot_date)
 
     @transaction.atomic
     def create_partner_snapshot(self, command: CreatePartnerSnapshotCommand) -> HistoriqueSoldePartenaire:
-        raise NotImplementedError()
+        partenaire = get_object_or_404(Partenaire, id=command.partenaire_id)
+        from .snapshot_service import SnapshotService
+        return SnapshotService.create_partner_snapshot(partenaire, command.snapshot_date)
