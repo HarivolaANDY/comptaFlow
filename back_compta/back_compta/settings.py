@@ -10,9 +10,16 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/5.2/ref/settings/
 """
 
+import sys
 from pathlib import Path
 from dotenv import load_dotenv
 import os
+
+# Forcer UTF-8 pour stdout/stderr (évite OSError avec drf-spectacular sur Windows)
+if hasattr(sys.stdout, 'reconfigure'):
+    sys.stdout.reconfigure(encoding='utf-8')
+if hasattr(sys.stderr, 'reconfigure'):
+    sys.stderr.reconfigure(encoding='utf-8')
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -53,12 +60,19 @@ INSTALLED_APPS = [
     'chatbot',
     # App pour la créance
     'creance',
+    # Django Filter
+    'django_filters',
+    # API Documentation
+    'drf_spectacular',
+    # Profiling
+    'silk',
 ]
 
 MIDDLEWARE = [
     # Ajout du middleware CORS en haut de la liste
     'corsheaders.middleware.CorsMiddleware',
     'django.middleware.security.SecurityMiddleware',
+    'silk.middleware.SilkyMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -145,15 +159,21 @@ AUTH_USER_MODEL = 'users.User'
 
 # Django REST Framework configuration to use JWT authentication by default
 REST_FRAMEWORK = {
-    # 'DEFAULT_AUTHENTICATION_CLASSES': (
-    #     # Try cookie-based authentication first (reads 'access' cookie)
-    #     'users.authentication.CookieJWTAuthentication',
-    #     # Fallback to header based auth (Authorization: Bearer <token>)
-    #     'rest_framework_simplejwt.authentication.JWTAuthentication',
-    # ),
-    # 'DEFAULT_PERMISSION_CLASSES': (
-    #     'rest_framework.permissions.AllowAny',
-    # ),
+    'DEFAULT_FILTER_BACKENDS': (
+        'django_filters.rest_framework.DjangoFilterBackend',
+        'rest_framework.filters.OrderingFilter',
+    ),
+    'DEFAULT_PAGINATION_CLASS': 'creance.pagination.StandardPagination',
+    'DEFAULT_THROTTLE_CLASSES': (
+        'creance.throttling.BurstRateThrottle',
+        'creance.throttling.SustainedRateThrottle',
+    ),
+    'DEFAULT_THROTTLE_RATES': {
+        'burst': '100/hour',
+        'sustained': '1000/hour',
+        'generation': '10/hour',
+    },
+    'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
 }
 
 # Simple JWT configuration (use SECRET_KEY by default; in prod set via env var)
@@ -193,3 +213,11 @@ CORS_ALLOW_METHODS = [
 
 # API Gemini pour chatbot, récupere la clé gemini dans .env
 GEMINI_API_KEY=os.getenv('GOOGLE_API_KEY')
+
+# drf-spectacular OpenAPI documentation
+SPECTACULAR_SETTINGS = {
+    'TITLE': 'OpenItem Engine API',
+    'DESCRIPTION': 'API de gestion des créances, litiges, relances et provisions',
+    'VERSION': '1.0.0',
+    'SERVE_INCLUDE_SCHEMA': False,
+}

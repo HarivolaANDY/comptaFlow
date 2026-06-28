@@ -184,7 +184,7 @@ class Relance(models.Model):
     ]
     canal = models.CharField(max_length=20, choices=CANAL_CHOICES)
 
-    prevu_le = models.DateTimeField()
+    prevu_le = models.DateField()
     envoye_le = models.DateTimeField(null=True, blank=True)
     notes = models.TextField(null=True, blank=True)
 

@@ -782,7 +782,7 @@ class AccountingChatBotView(APIView):
             self.gemini_available = False
                 
         except Exception as e:
-            print(f"💥 Erreur initialisation: {str(e)}")
+            print(f"[Erreur] initialisation: {str(e)}")
             self.gemini_available = False
 
     # ==================== SYSTÈME DE DÉTECTION D'INTENTION ====================
@@ -1547,7 +1547,7 @@ RÉPONSE:"""
         
         except Exception as e:
             # Erreur? Utiliser le fallback
-            print(f"💥 Erreur Gemini: {str(e)}")
+            print(f"[Erreur] Gemini: {str(e)}")
             return self.generate_precise_response(user_question, sql_data, sql_query)
 
     def _generate_data_summary_for_ai(self, data):
@@ -1610,7 +1610,7 @@ RÉPONSE:"""
             return None
                 
         except Exception as e:
-            print(f"💥 Erreur génération SQL: {str(e)}")
+            print(f"[Erreur] generation SQL: {str(e)}")
             return None
 
     def get_universal_fallback_query(self, user_question):
@@ -1836,7 +1836,7 @@ RÉPONSE:"""
             })
             
         except Exception as e:
-            print(f"💥 Erreur globale: {str(e)}")
+            print(f"[Erreur] globale: {str(e)}")
             return JsonResponse({
                 'error': 'Problème technique. Réessayez.'
             }, status=500)

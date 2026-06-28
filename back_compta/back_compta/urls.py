@@ -17,6 +17,7 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import path, include
 from django.views.generic import RedirectView
+from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView, SpectacularRedocView
 
 urlpatterns = [
     path('admin/', admin.site.urls),
@@ -26,5 +27,13 @@ urlpatterns = [
     path('api/', include('chatbot.urls')),
     # Auth routes (register, login, me)
     path('api/auth/', include('users.urls')),
+    # OpenItem Engine REST API
+    path('api/v1/creance/', include('creance.urls')),
+    # Profiling avec django-silk
+    path('silk/', include('silk.urls', namespace='silk')),
+    # Documentation OpenAPI
+    path('api/schema/', SpectacularAPIView.as_view(), name='schema'),
+    path('api/schema/swager', SpectacularSwaggerView.as_view(url_name='schema'), name='swagger-ui'),
+    path('api/schema/redocs/', SpectacularRedocView.as_view(url_name='schema'), name='redocs'),
     path('', RedirectView.as_view(url='/admin/')),
 ]
