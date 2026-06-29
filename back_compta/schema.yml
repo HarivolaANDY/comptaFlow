@@ -837,6 +837,92 @@ paths:
               schema:
                 $ref: '#/components/schemas/DocumentFinancier'
           description: ''
+  /api/v1/creance/factures/:
+    get:
+      operationId: v1_creance_factures_list
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedFactureList'
+          description: ''
+  /api/v1/creance/factures/{id}/:
+    get:
+      operationId: v1_creance_factures_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this facture.
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Facture'
+          description: ''
+  /api/v1/creance/factures/creer/:
+    post:
+      operationId: v1_creance_factures_creer_create
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Facture'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Facture'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Facture'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Facture'
+          description: ''
   /api/v1/creance/open-items/:
     get:
       operationId: v1_creance_open_items_list
@@ -1359,6 +1445,33 @@ paths:
               schema:
                 $ref: '#/components/schemas/PaginatedPartenaireList'
           description: ''
+    post:
+      operationId: v1_creance_partners_create
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PartenaireCreateInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PartenaireCreateInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PartenaireCreateInput'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PartenaireCreateInput'
+          description: ''
   /api/v1/creance/partners/{id}/:
     get:
       operationId: v1_creance_partners_retrieve
@@ -1382,6 +1495,91 @@ paths:
               schema:
                 $ref: '#/components/schemas/Partenaire'
           description: ''
+    put:
+      operationId: v1_creance_partners_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this partenaire.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PartenaireCreateInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PartenaireCreateInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PartenaireCreateInput'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PartenaireCreateInput'
+          description: ''
+    patch:
+      operationId: v1_creance_partners_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this partenaire.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedPartenaireCreateInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedPartenaireCreateInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedPartenaireCreateInput'
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PartenaireCreateInput'
+          description: ''
+    delete:
+      operationId: v1_creance_partners_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this partenaire.
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '204':
+          description: No response body
   /api/v1/creance/partners/{id}/balance/:
     get:
       operationId: v1_creance_partners_balance_retrieve
@@ -2191,7 +2389,7 @@ components:
           format: decimal
           pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
         statut:
-          $ref: '#/components/schemas/DocumentFinancierStatutEnum'
+          $ref: '#/components/schemas/Statut00fEnum'
         created_at:
           type: string
           format: date-time
@@ -2209,16 +2407,6 @@ components:
       - reference
       - type_document
       - updated_at
-    DocumentFinancierStatutEnum:
-      enum:
-      - BROUILLON
-      - VALIDE
-      - ANNULE
-      type: string
-      description: |-
-        * `BROUILLON` - Brouillon
-        * `VALIDE` - Validé
-        * `ANNULE` - Annulé
     EcritureProvision:
       type: object
       properties:
@@ -2281,6 +2469,75 @@ components:
       - montant_calcule
       - poste_ouvert
       - taux_risque
+    Facture:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        partenaire:
+          type: integer
+        partenaire_nom:
+          type: string
+          readOnly: true
+        type_document:
+          $ref: '#/components/schemas/TypeDocumentEnum'
+        reference:
+          type: string
+          maxLength: 50
+        date_emission:
+          type: string
+          format: date
+        date_echeance:
+          type: string
+          format: date
+          nullable: true
+        montant_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+        statut:
+          $ref: '#/components/schemas/Statut00fEnum'
+        montant_ht:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+        montant_taxe:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+        devise:
+          type: string
+          maxLength: 10
+        notes:
+          type: string
+          nullable: true
+        lignes:
+          type: array
+          items:
+            $ref: '#/components/schemas/LigneFacture'
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - date_emission
+      - id
+      - lignes
+      - montant_ht
+      - montant_taxe
+      - montant_total
+      - partenaire
+      - partenaire_nom
+      - reference
+      - type_document
+      - updated_at
     HistoriquePosteOuvert:
       type: object
       properties:
@@ -2362,6 +2619,48 @@ components:
         * `BROUILLON` - Brouillon
         * `POSTE` - Posté
         * `ANNULE` - Annulé
+    LigneFacture:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        numero_ligne:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: -9223372036854775808
+          format: int64
+        description:
+          type: string
+          maxLength: 255
+        quantite:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        prix_unitaire:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+        taux_taxe:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+        total_ligne:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - description
+      - id
+      - numero_ligne
+      - prix_unitaire
+      - quantite
+      - total_ligne
     Litige:
       type: object
       properties:
@@ -2505,6 +2804,29 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/EvaluationProvision'
+    PaginatedFactureList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Facture'
     PaginatedHistoriquePosteOuvertList:
       type: object
       required:
@@ -2793,6 +3115,51 @@ components:
       - nom
       - type_partenaire
       - updated_at
+    PartenaireCreateInput:
+      type: object
+      properties:
+        compte_id:
+          type: integer
+          writeOnly: true
+        compte_numero:
+          type: string
+          writeOnly: true
+          maxLength: 20
+        compte_intitule:
+          type: string
+          writeOnly: true
+          maxLength: 100
+        code:
+          type: string
+          maxLength: 50
+        nom:
+          type: string
+          maxLength: 255
+        type_partenaire:
+          $ref: '#/components/schemas/TypePartenaireEnum'
+        email:
+          type: string
+          format: email
+          nullable: true
+          maxLength: 254
+        telephone:
+          type: string
+          nullable: true
+          maxLength: 50
+        adresse:
+          type: string
+          nullable: true
+        identifiant_fiscal:
+          type: string
+          nullable: true
+          maxLength: 100
+        est_actif:
+          type: boolean
+          default: true
+      required:
+      - code
+      - nom
+      - type_partenaire
     PassationPerte:
       type: object
       properties:
@@ -2865,6 +3232,47 @@ components:
           type: string
           format: date-time
           readOnly: true
+    PatchedPartenaireCreateInput:
+      type: object
+      properties:
+        compte_id:
+          type: integer
+          writeOnly: true
+        compte_numero:
+          type: string
+          writeOnly: true
+          maxLength: 20
+        compte_intitule:
+          type: string
+          writeOnly: true
+          maxLength: 100
+        code:
+          type: string
+          maxLength: 50
+        nom:
+          type: string
+          maxLength: 255
+        type_partenaire:
+          $ref: '#/components/schemas/TypePartenaireEnum'
+        email:
+          type: string
+          format: email
+          nullable: true
+          maxLength: 254
+        telephone:
+          type: string
+          nullable: true
+          maxLength: 50
+        adresse:
+          type: string
+          nullable: true
+        identifiant_fiscal:
+          type: string
+          nullable: true
+          maxLength: 100
+        est_actif:
+          type: boolean
+          default: true
     PosteOuvert:
       type: object
       properties:
@@ -3032,6 +3440,16 @@ components:
       - niveau
       - poste_ouvert
       - prevu_le
+    Statut00fEnum:
+      enum:
+      - BROUILLON
+      - VALIDE
+      - ANNULE
+      type: string
+      description: |-
+        * `BROUILLON` - Brouillon
+        * `VALIDE` - Validé
+        * `ANNULE` - Annulé
     StatutAa0Enum:
       enum:
       - EN_ATTENTE
