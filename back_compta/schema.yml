@@ -581,18 +581,6 @@ paths:
         required: true
       tags:
       - v1
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/AffectationPaiement'
-          application/x-www-form-urlencoded:
-            schema:
-              $ref: '#/components/schemas/AffectationPaiement'
-          multipart/form-data:
-            schema:
-              $ref: '#/components/schemas/AffectationPaiement'
-        required: true
       security:
       - cookieAuth: []
       - basicAuth: []
@@ -696,13 +684,13 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/Litige'
+              $ref: '#/components/schemas/ResolveDisputeInput'
           application/x-www-form-urlencoded:
             schema:
-              $ref: '#/components/schemas/Litige'
+              $ref: '#/components/schemas/ResolveDisputeInput'
           multipart/form-data:
             schema:
-              $ref: '#/components/schemas/Litige'
+              $ref: '#/components/schemas/ResolveDisputeInput'
         required: true
       security:
       - cookieAuth: []
@@ -904,24 +892,24 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/Facture'
+              $ref: '#/components/schemas/CreerFactureInput'
           application/x-www-form-urlencoded:
             schema:
-              $ref: '#/components/schemas/Facture'
+              $ref: '#/components/schemas/CreerFactureInput'
           multipart/form-data:
             schema:
-              $ref: '#/components/schemas/Facture'
+              $ref: '#/components/schemas/CreerFactureInput'
         required: true
       security:
       - cookieAuth: []
       - basicAuth: []
       - {}
       responses:
-        '200':
+        '201':
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Facture'
+                $ref: '#/components/schemas/FactureCreee'
           description: ''
   /api/v1/creance/open-items/:
     get:
@@ -1094,24 +1082,24 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/PosteOuvert'
+              $ref: '#/components/schemas/AllocatePaymentInput'
           application/x-www-form-urlencoded:
             schema:
-              $ref: '#/components/schemas/PosteOuvert'
+              $ref: '#/components/schemas/AllocatePaymentInput'
           multipart/form-data:
             schema:
-              $ref: '#/components/schemas/PosteOuvert'
+              $ref: '#/components/schemas/AllocatePaymentInput'
         required: true
       security:
       - cookieAuth: []
       - basicAuth: []
       - {}
       responses:
-        '200':
+        '201':
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/PosteOuvert'
+                $ref: '#/components/schemas/AffectationPaiement'
           description: ''
   /api/v1/creance/open-items/{id}/cancel/:
     post:
@@ -1129,13 +1117,13 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/PosteOuvert'
+              $ref: '#/components/schemas/CancelOpenItemInput'
           application/x-www-form-urlencoded:
             schema:
-              $ref: '#/components/schemas/PosteOuvert'
+              $ref: '#/components/schemas/CancelOpenItemInput'
           multipart/form-data:
             schema:
-              $ref: '#/components/schemas/PosteOuvert'
+              $ref: '#/components/schemas/CancelOpenItemInput'
         required: true
       security:
       - cookieAuth: []
@@ -1164,24 +1152,24 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/PosteOuvert'
+              $ref: '#/components/schemas/CreateDisputeInput'
           application/x-www-form-urlencoded:
             schema:
-              $ref: '#/components/schemas/PosteOuvert'
+              $ref: '#/components/schemas/CreateDisputeInput'
           multipart/form-data:
             schema:
-              $ref: '#/components/schemas/PosteOuvert'
+              $ref: '#/components/schemas/CreateDisputeInput'
         required: true
       security:
       - cookieAuth: []
       - basicAuth: []
       - {}
       responses:
-        '200':
+        '201':
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/PosteOuvert'
+                $ref: '#/components/schemas/Litige'
           description: ''
   /api/v1/creance/open-items/{id}/evaluate_provision/:
     post:
@@ -1199,24 +1187,24 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/PosteOuvert'
+              $ref: '#/components/schemas/EvaluateProvisionInput'
           application/x-www-form-urlencoded:
             schema:
-              $ref: '#/components/schemas/PosteOuvert'
+              $ref: '#/components/schemas/EvaluateProvisionInput'
           multipart/form-data:
             schema:
-              $ref: '#/components/schemas/PosteOuvert'
+              $ref: '#/components/schemas/EvaluateProvisionInput'
         required: true
       security:
       - cookieAuth: []
       - basicAuth: []
       - {}
       responses:
-        '200':
+        '201':
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/PosteOuvert'
+                $ref: '#/components/schemas/EvaluationProvision'
           description: ''
   /api/v1/creance/open-items/{id}/reopen/:
     post:
@@ -1230,18 +1218,6 @@ paths:
         required: true
       tags:
       - v1
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/PosteOuvert'
-          application/x-www-form-urlencoded:
-            schema:
-              $ref: '#/components/schemas/PosteOuvert'
-          multipart/form-data:
-            schema:
-              $ref: '#/components/schemas/PosteOuvert'
-        required: true
       security:
       - cookieAuth: []
       - basicAuth: []
@@ -1269,24 +1245,23 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/PosteOuvert'
+              $ref: '#/components/schemas/CreateSnapshotInput'
           application/x-www-form-urlencoded:
             schema:
-              $ref: '#/components/schemas/PosteOuvert'
+              $ref: '#/components/schemas/CreateSnapshotInput'
           multipart/form-data:
             schema:
-              $ref: '#/components/schemas/PosteOuvert'
-        required: true
+              $ref: '#/components/schemas/CreateSnapshotInput'
       security:
       - cookieAuth: []
       - basicAuth: []
       - {}
       responses:
-        '200':
+        '201':
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/PosteOuvert'
+                $ref: '#/components/schemas/HistoriquePosteOuvert'
           description: ''
   /api/v1/creance/open-items/{id}/update_status/:
     post:
@@ -1339,24 +1314,24 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/PosteOuvert'
+              $ref: '#/components/schemas/WriteOffInput'
           application/x-www-form-urlencoded:
             schema:
-              $ref: '#/components/schemas/PosteOuvert'
+              $ref: '#/components/schemas/WriteOffInput'
           multipart/form-data:
             schema:
-              $ref: '#/components/schemas/PosteOuvert'
+              $ref: '#/components/schemas/WriteOffInput'
         required: true
       security:
       - cookieAuth: []
       - basicAuth: []
       - {}
       responses:
-        '200':
+        '201':
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/PosteOuvert'
+                $ref: '#/components/schemas/PassationPerte'
           description: ''
   /api/v1/creance/open-items/create_from_document/:
     post:
@@ -1367,20 +1342,20 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/PosteOuvert'
+              $ref: '#/components/schemas/CreateOpenItemInput'
           application/x-www-form-urlencoded:
             schema:
-              $ref: '#/components/schemas/PosteOuvert'
+              $ref: '#/components/schemas/CreateOpenItemInput'
           multipart/form-data:
             schema:
-              $ref: '#/components/schemas/PosteOuvert'
+              $ref: '#/components/schemas/CreateOpenItemInput'
         required: true
       security:
       - cookieAuth: []
       - basicAuth: []
       - {}
       responses:
-        '200':
+        '201':
           content:
             application/json:
               schema:
@@ -1601,18 +1576,60 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Partenaire'
+                $ref: '#/components/schemas/PartenaireBalance'
           description: ''
   /api/v1/creance/partners/{id}/open_items/:
     get:
-      operationId: v1_creance_partners_open_items_retrieve
+      operationId: v1_creance_partners_open_items_list
       parameters:
+      - in: query
+        name: code
+        schema:
+          type: string
+      - in: query
+        name: est_actif
+        schema:
+          type: boolean
       - in: path
         name: id
         schema:
           type: integer
         description: A unique integer value identifying this partenaire.
         required: true
+      - in: query
+        name: nom
+        schema:
+          type: string
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: type_partenaire
+        schema:
+          type: string
+          enum:
+          - CLIENT
+          - FOURNISSEUR
+          - LES_DEUX
+        description: |-
+          * `CLIENT` - Client
+          * `FOURNISSEUR` - Fournisseur
+          * `LES_DEUX` - Client et Fournisseur
       tags:
       - v1
       security:
@@ -1624,7 +1641,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Partenaire'
+                $ref: '#/components/schemas/PaginatedPosteOuvertList'
           description: ''
   /api/v1/creance/payments/:
     get:
@@ -1856,13 +1873,13 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/Paiement'
+              $ref: '#/components/schemas/ReversePaymentInput'
           application/x-www-form-urlencoded:
             schema:
-              $ref: '#/components/schemas/Paiement'
+              $ref: '#/components/schemas/ReversePaymentInput'
           multipart/form-data:
             schema:
-              $ref: '#/components/schemas/Paiement'
+              $ref: '#/components/schemas/ReversePaymentInput'
         required: true
       security:
       - cookieAuth: []
@@ -2015,28 +2032,16 @@ paths:
         required: true
       tags:
       - v1
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/EvaluationProvision'
-          application/x-www-form-urlencoded:
-            schema:
-              $ref: '#/components/schemas/EvaluationProvision'
-          multipart/form-data:
-            schema:
-              $ref: '#/components/schemas/EvaluationProvision'
-        required: true
       security:
       - cookieAuth: []
       - basicAuth: []
       - {}
       responses:
-        '200':
+        '201':
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/EvaluationProvision'
+                $ref: '#/components/schemas/EcritureProvision'
           description: ''
   /api/v1/creance/reminders/:
     get:
@@ -2111,30 +2116,60 @@ paths:
   /api/v1/creance/reminders/generate/:
     post:
       operationId: v1_creance_reminders_generate_create
+      parameters:
+      - in: query
+        name: envoye
+        schema:
+          type: boolean
+      - in: query
+        name: niveau
+        schema:
+          type: integer
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: poste_ouvert
+        schema:
+          type: integer
       tags:
       - v1
       requestBody:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/Relance'
+              $ref: '#/components/schemas/GenerateRemindersInput'
           application/x-www-form-urlencoded:
             schema:
-              $ref: '#/components/schemas/Relance'
+              $ref: '#/components/schemas/GenerateRemindersInput'
           multipart/form-data:
             schema:
-              $ref: '#/components/schemas/Relance'
-        required: true
+              $ref: '#/components/schemas/GenerateRemindersInput'
       security:
       - cookieAuth: []
       - basicAuth: []
       - {}
       responses:
-        '200':
+        '201':
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Relance'
+                $ref: '#/components/schemas/PaginatedRelanceList'
           description: ''
   /api/v1/creance/snapshots/:
     get:
@@ -2203,24 +2238,23 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/HistoriquePosteOuvert'
+              $ref: '#/components/schemas/CreatePartnerSnapshotInput'
           application/x-www-form-urlencoded:
             schema:
-              $ref: '#/components/schemas/HistoriquePosteOuvert'
+              $ref: '#/components/schemas/CreatePartnerSnapshotInput'
           multipart/form-data:
             schema:
-              $ref: '#/components/schemas/HistoriquePosteOuvert'
-        required: true
+              $ref: '#/components/schemas/CreatePartnerSnapshotInput'
       security:
       - cookieAuth: []
       - basicAuth: []
       - {}
       responses:
-        '200':
+        '201':
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/HistoriquePosteOuvert'
+                $ref: '#/components/schemas/HistoriqueSoldePartenaire'
           description: ''
   /api/v1/creance/writeoffs/:
     get:
@@ -2354,6 +2388,23 @@ components:
       - montant_affecte
       - paiement
       - poste_ouvert
+    AllocatePaymentInput:
+      type: object
+      properties:
+        payment_id:
+          type: integer
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+        allocation_date:
+          type: string
+          format: date
+        notes:
+          type: string
+      required:
+      - amount
+      - payment_id
     CanalEnum:
       enum:
       - EMAIL
@@ -2364,6 +2415,74 @@ components:
         * `EMAIL` - Email
         * `SMS` - SMS
         * `APPEL` - Appel téléphonique
+    CancelOpenItemInput:
+      type: object
+      properties:
+        reason:
+          type: string
+      required:
+      - reason
+    CreateDisputeInput:
+      type: object
+      properties:
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+        reason:
+          type: string
+      required:
+      - amount
+      - reason
+    CreateOpenItemInput:
+      type: object
+      properties:
+        document_id:
+          type: integer
+      required:
+      - document_id
+    CreatePartnerSnapshotInput:
+      type: object
+      properties:
+        snapshot_date:
+          type: string
+          format: date
+    CreateSnapshotInput:
+      type: object
+      properties:
+        snapshot_date:
+          type: string
+          format: date
+    CreerFactureInput:
+      type: object
+      properties:
+        partenaire_id:
+          type: integer
+        reference:
+          type: string
+          maxLength: 50
+        date_emission:
+          type: string
+          format: date
+        date_echeance:
+          type: string
+          format: date
+        devise:
+          type: string
+          default: MGA
+          maxLength: 10
+        notes:
+          type: string
+          default: ''
+        lignes:
+          type: array
+          items:
+            $ref: '#/components/schemas/LigneFactureInput'
+      required:
+      - date_echeance
+      - date_emission
+      - lignes
+      - partenaire_id
     DocumentFinancier:
       type: object
       properties:
@@ -2436,6 +2555,17 @@ components:
       - evaluation
       - id
       - montant
+    EvaluateProvisionInput:
+      type: object
+      properties:
+        risk_rate:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+        notes:
+          type: string
+      required:
+      - risk_rate
     EvaluationProvision:
       type: object
       properties:
@@ -2538,6 +2668,22 @@ components:
       - reference
       - type_document
       - updated_at
+    FactureCreee:
+      type: object
+      properties:
+        facture:
+          $ref: '#/components/schemas/Facture'
+        poste_ouvert:
+          $ref: '#/components/schemas/PosteOuvert'
+      required:
+      - facture
+      - poste_ouvert
+    GenerateRemindersInput:
+      type: object
+      properties:
+        reference_date:
+          type: string
+          format: date
     HistoriquePosteOuvert:
       type: object
       properties:
@@ -2573,6 +2719,41 @@ components:
       - montant_restant
       - poste_ouvert
       - statut
+    HistoriqueSoldePartenaire:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        partenaire:
+          type: integer
+        date_snapshot:
+          type: string
+          format: date
+        total_creances:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+        total_dettes:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+        solde_net:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - date_snapshot
+      - id
+      - partenaire
+      - solde_net
+      - total_creances
+      - total_dettes
     JournalEntrySimple:
       type: object
       properties:
@@ -2661,6 +2842,29 @@ components:
       - prix_unitaire
       - quantite
       - total_ligne
+    LigneFactureInput:
+      type: object
+      properties:
+        description:
+          type: string
+          maxLength: 255
+        quantite:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        prix_unitaire:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+        taux_taxe:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          default: '0.00'
+      required:
+      - description
+      - prix_unitaire
+      - quantite
     Litige:
       type: object
       properties:
@@ -3115,6 +3319,31 @@ components:
       - nom
       - type_partenaire
       - updated_at
+    PartenaireBalance:
+      type: object
+      properties:
+        partenaire_id:
+          type: integer
+        partenaire_nom:
+          type: string
+        total_creances:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+        total_dettes:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+        solde_net:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+      required:
+      - partenaire_id
+      - partenaire_nom
+      - solde_net
+      - total_creances
+      - total_dettes
     PartenaireCreateInput:
       type: object
       properties:
@@ -3440,6 +3669,20 @@ components:
       - niveau
       - poste_ouvert
       - prevu_le
+    ResolveDisputeInput:
+      type: object
+      properties:
+        resolution:
+          type: string
+      required:
+      - resolution
+    ReversePaymentInput:
+      type: object
+      properties:
+        reason:
+          type: string
+      required:
+      - reason
     Statut00fEnum:
       enum:
       - BROUILLON
@@ -3534,6 +3777,13 @@ components:
         * `CLIENT` - Client
         * `FOURNISSEUR` - Fournisseur
         * `LES_DEUX` - Client et Fournisseur
+    WriteOffInput:
+      type: object
+      properties:
+        reason:
+          type: string
+      required:
+      - reason
   securitySchemes:
     basicAuth:
       type: http

@@ -4,6 +4,7 @@ from rest_framework.decorators import action
 from rest_framework.response import Response
 from django.db.models import Sum
 from django.shortcuts import get_object_or_404
+from drf_spectacular.utils import extend_schema
 
 from .models import (
     Partenaire, DocumentFinancier, Facture, PosteOuvert, Paiement,
@@ -72,6 +73,7 @@ class PartenaireViewSet(viewsets.ModelViewSet):
             return PartenaireCreateInputSerializer
         return PartenaireSerializer
 
+    @extend_schema(responses={200: PartenaireBalanceSerializer})
     @action(detail=True, methods=['get'])
     def balance(self, request, pk=None):
         partenaire = self.get_object()
@@ -92,6 +94,7 @@ class PartenaireViewSet(viewsets.ModelViewSet):
         serializer.is_valid(raise_exception=True)
         return Response(serializer.data)
 
+    @extend_schema(responses={200: PosteOuvertSerializer(many=True)})
     @action(detail=True, methods=['get'])
     def open_items(self, request, pk=None):
         partenaire = self.get_object()
@@ -137,6 +140,10 @@ class OpenItemViewSet(viewsets.ReadOnlyModelViewSet):
             return PosteOuvertDetailSerializer
         return PosteOuvertSerializer
 
+    @extend_schema(
+        request=CreateOpenItemInputSerializer,
+        responses={201: PosteOuvertSerializer},
+    )
     @action(detail=False, methods=['post'])
     def create_from_document(self, request):
         serializer = CreateOpenItemInputSerializer(data=request.data)
@@ -146,6 +153,10 @@ class OpenItemViewSet(viewsets.ReadOnlyModelViewSet):
             status=status.HTTP_201_CREATED,
         ))
 
+    @extend_schema(
+        request=CancelOpenItemInputSerializer,
+        responses={200: PosteOuvertSerializer},
+    )
     @action(detail=True, methods=['post'])
     def cancel(self, request, pk=None):
         serializer = CancelOpenItemInputSerializer(data=request.data)
@@ -155,6 +166,10 @@ class OpenItemViewSet(viewsets.ReadOnlyModelViewSet):
             PosteOuvertSerializer(engine.cancel_open_item(serializer.to_command(open_item.id))).data,
         ))
 
+    @extend_schema(
+        request=ReopenOpenItemInputSerializer,
+        responses={200: PosteOuvertSerializer},
+    )
     @action(detail=True, methods=['post'])
     def reopen(self, request, pk=None):
         serializer = ReopenOpenItemInputSerializer(data=request.data)
@@ -164,6 +179,10 @@ class OpenItemViewSet(viewsets.ReadOnlyModelViewSet):
             PosteOuvertSerializer(engine.reopen_open_item(serializer.to_command(open_item.id))).data,
         ))
 
+    @extend_schema(
+        request=AllocatePaymentInputSerializer,
+        responses={201: AffectationPaiementSerializer},
+    )
     @action(detail=True, methods=['post'])
     def allocate(self, request, pk=None):
         serializer = AllocatePaymentInputSerializer(data=request.data)
@@ -195,6 +214,10 @@ class OpenItemViewSet(viewsets.ReadOnlyModelViewSet):
             {'statut': engine.update_status(UpdateStatusCommand(open_item_id=open_item.id))},
         ))
 
+    @extend_schema(
+        request=CreateDisputeInputSerializer,
+        responses={201: LitigeSerializer},
+    )
     @action(detail=True, methods=['post'])
     def dispute(self, request, pk=None):
         serializer = CreateDisputeInputSerializer(data=request.data)
@@ -205,6 +228,10 @@ class OpenItemViewSet(viewsets.ReadOnlyModelViewSet):
             status=status.HTTP_201_CREATED,
         ))
 
+    @extend_schema(
+        request=EvaluateProvisionInputSerializer,
+        responses={201: EvaluationProvisionSerializer},
+    )
     @action(detail=True, methods=['post'])
     def evaluate_provision(self, request, pk=None):
         serializer = EvaluateProvisionInputSerializer(data=request.data)
@@ -217,6 +244,10 @@ class OpenItemViewSet(viewsets.ReadOnlyModelViewSet):
             status=status.HTTP_201_CREATED,
         ))
 
+    @extend_schema(
+        request=WriteOffInputSerializer,
+        responses={201: PassationPerteSerializer},
+    )
     @action(detail=True, methods=['post'])
     def write_off(self, request, pk=None):
         serializer = WriteOffInputSerializer(data=request.data)
@@ -227,6 +258,10 @@ class OpenItemViewSet(viewsets.ReadOnlyModelViewSet):
             status=status.HTTP_201_CREATED,
         ))
 
+    @extend_schema(
+        request=CreateSnapshotInputSerializer,
+        responses={201: HistoriquePosteOuvertSerializer},
+    )
     @action(detail=True, methods=['post'])
     def snapshot(self, request, pk=None):
         serializer = CreateSnapshotInputSerializer(data=request.data)
@@ -263,6 +298,10 @@ class PaiementViewSet(viewsets.ModelViewSet):
         output = PaiementSerializer(paiement)
         return Response(output.data, status=status.HTTP_201_CREATED)
 
+    @extend_schema(
+        request=ReversePaymentInputSerializer,
+        responses={200: PaiementSerializer},
+    )
     @action(detail=True, methods=['post'])
     def reverse(self, request, pk=None):
         serializer = ReversePaymentInputSerializer(data=request.data)
@@ -285,6 +324,10 @@ class AllocationViewSet(viewsets.ReadOnlyModelViewSet):
     pagination_class = StandardPagination
     ordering_fields = ['created_at', 'montant_affecte']
 
+    @extend_schema(
+        request=None,
+        responses={200: AffectationPaiementSerializer},
+    )
     @action(detail=True, methods=['post'])
     def remove(self, request, pk=None):
         allocation = self.get_object()
@@ -305,6 +348,10 @@ class LitigeViewSet(viewsets.ReadOnlyModelViewSet):
     filterset_class = LitigeFilter
     pagination_class = StandardPagination
 
+    @extend_schema(
+        request=ResolveDisputeInputSerializer,
+        responses={200: LitigeSerializer},
+    )
     @action(detail=True, methods=['post'])
     def resolve(self, request, pk=None):
         serializer = ResolveDisputeInputSerializer(data=request.data)
@@ -325,6 +372,10 @@ class RelanceViewSet(viewsets.ReadOnlyModelViewSet):
     filterset_class = RelanceFilter
     pagination_class = StandardPagination
 
+    @extend_schema(
+        request=GenerateRemindersInputSerializer,
+        responses={201: RelanceSerializer(many=True)},
+    )
     @action(detail=False, methods=['post'])
     def generate(self, request):
         serializer = GenerateRemindersInputSerializer(data=request.data)
@@ -345,6 +396,10 @@ class ProvisionEvaluationViewSet(viewsets.ReadOnlyModelViewSet):
     filterset_class = EvaluationProvisionFilter
     pagination_class = StandardPagination
 
+    @extend_schema(
+        request=None,
+        responses={201: EcritureProvisionSerializer},
+    )
     @action(detail=True, methods=['post'])
     def create_entry(self, request, pk=None):
         evaluation = self.get_object()
@@ -381,6 +436,10 @@ class SnapshotViewSet(viewsets.ReadOnlyModelViewSet):
     serializer_class = HistoriquePosteOuvertSerializer
     pagination_class = StandardPagination
 
+    @extend_schema(
+        request=CreatePartnerSnapshotInputSerializer,
+        responses={201: HistoriqueSoldePartenaireSerializer},
+    )
     @action(detail=False, methods=['post'])
     def partner(self, request):
         serializer = CreatePartnerSnapshotInputSerializer(data=request.data)
@@ -405,6 +464,10 @@ class FactureViewSet(viewsets.ReadOnlyModelViewSet):
     queryset = Facture.objects.select_related('partenaire').prefetch_related('lignes').all()
     serializer_class = FactureSerializer
 
+    @extend_schema(
+        request=CreerFactureInputSerializer,
+        responses={201: FactureCreeeSerializer},
+    )
     @action(detail=False, methods=['post'])
     def creer(self, request):
         serializer = CreerFactureInputSerializer(data=request.data)
