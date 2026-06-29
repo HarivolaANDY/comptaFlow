@@ -14,6 +14,7 @@ from .services.commands import (
     CreateDisputeCommand, ResolveDisputeCommand, EvaluateProvisionCommand,
     CreateProvisionEntryCommand, WriteOffCommand, ComputeAgingCommand,
     GenerateRemindersCommand, CreateSnapshotCommand, CreatePartnerSnapshotCommand,
+    CreateInvoiceWithOpenItemCommand, LigneFactureInput,
 )
 
 
@@ -51,6 +52,65 @@ class PartenaireSerializer(serializers.ModelSerializer):
             'type_partenaire', 'email', 'telephone', 'adresse',
             'identifiant_fiscal', 'est_actif', 'created_at', 'updated_at',
         ]
+
+
+class PartenaireCreateInputSerializer(serializers.ModelSerializer):
+    compte_id = serializers.IntegerField(required=False, write_only=True)
+    compte_numero = serializers.CharField(max_length=20, required=False, write_only=True)
+    compte_intitule = serializers.CharField(max_length=100, required=False, write_only=True, allow_blank=True)
+
+    class Meta:
+        model = Partenaire
+        fields = [
+            'compte_id', 'compte_numero', 'compte_intitule',
+            'code', 'nom', 'type_partenaire', 'email', 'telephone',
+            'adresse', 'identifiant_fiscal', 'est_actif',
+        ]
+        extra_kwargs = {
+            'est_actif': {'default': True},
+        }
+
+    def validate(self, data):
+        compte_id = data.pop('compte_id', None)
+        compte_numero = data.pop('compte_numero', None)
+        compte_intitule = data.pop('compte_intitule', None)
+
+        if not compte_id and not compte_numero and not self.instance:
+            raise serializers.ValidationError(
+                "Fournissez 'compte_id' ou 'compte_numero' pour créer le partenaire."
+            )
+
+        if compte_id and compte_numero:
+            raise serializers.ValidationError(
+                "Fournissez 'compte_id' ou 'compte_numero', pas les deux."
+            )
+
+        if compte_id:
+            try:
+                compte = Account.objects.get(id=compte_id)
+            except Account.DoesNotExist:
+                raise serializers.ValidationError(
+                    f"Le compte avec l'id {compte_id} n'existe pas."
+                )
+            data['compte'] = compte
+        elif compte_numero:
+            compte = Account.objects.filter(numero=compte_numero).first()
+            if not compte:
+                type_partenaire = data.get('type_partenaire', 'CLIENT')
+                type_compte = 'Actif' if type_partenaire in ('CLIENT', 'LES_DEUX') else 'Passif'
+                compte = Account.objects.create(
+                    numero=compte_numero,
+                    intitule=compte_intitule or f"Compte {compte_numero}",
+                    classe=4,
+                    type=type_compte,
+                    est_actif=True,
+                )
+            data['compte'] = compte
+
+        return data
+
+    def to_representation(self, instance):
+        return PartenaireSerializer(instance).data
 
 
 class DocumentFinancierSerializer(serializers.ModelSerializer):
@@ -342,3 +402,80 @@ class DocumentFinanaceInputSerializer(serializers.ModelSerializer):
     class Meta:
         model = DocumentFinancier
         fields = ['partenaire', 'type_document', 'reference', 'date_emission', 'date_echeance', 'montant_total', 'statut']
+
+
+class LigneFactureInputSerializer(serializers.Serializer):
+    description = serializers.CharField(max_length=255)
+    quantite = serializers.DecimalField(max_digits=10, decimal_places=2, min_value=Decimal('0.01'))
+    prix_unitaire = serializers.DecimalField(max_digits=14, decimal_places=2, min_value=Decimal('0.01'))
+    taux_taxe = serializers.DecimalField(max_digits=5, decimal_places=2, default=Decimal('0.00'))
+
+
+class CreerFactureInputSerializer(serializers.Serializer):
+    partenaire_id = serializers.IntegerField()
+    reference = serializers.CharField(max_length=50, required=False, allow_blank=True)
+    date_emission = serializers.DateField()
+    date_echeance = serializers.DateField()
+    devise = serializers.CharField(max_length=10, default='MGA')
+    notes = serializers.CharField(required=False, allow_blank=True, default='')
+    lignes = LigneFactureInputSerializer(many=True, min_length=1)
+
+    def validate_partenaire_id(self, value):
+        from .models import Partenaire
+        try:
+            partenaire = Partenaire.objects.get(id=value)
+        except Partenaire.DoesNotExist:
+            raise serializers.ValidationError("Le partenaire n'existe pas.")
+        if not partenaire.est_actif:
+            raise serializers.ValidationError("Le partenaire est inactif.")
+        return value
+
+    def validate(self, data):
+        if data['date_echeance'] < data['date_emission']:
+            raise serializers.ValidationError(
+                "La date d'échéance ne peut pas être antérieure à la date d'émission."
+            )
+        return data
+
+    def _compute_totals(self, lignes_data):
+        montant_ht = sum(
+            Decimal(str(l['quantite'])) * Decimal(str(l['prix_unitaire']))
+            for l in lignes_data
+        )
+        montant_taxe = sum(
+            Decimal(str(l['quantite'])) * Decimal(str(l['prix_unitaire'])) * Decimal(str(l['taux_taxe'])) / Decimal('100')
+            for l in lignes_data
+        )
+        montant_total = montant_ht + montant_taxe
+        return montant_ht, montant_taxe, montant_total
+
+    def to_command(self):
+        lignes_data = self.validated_data['lignes']
+        montant_ht, montant_taxe, montant_total = self._compute_totals(lignes_data)
+        now = date.today()
+        ref = self.validated_data.get('reference') or f"FACT-{now.strftime('%Y%m%d')}-{now.strftime('%H%M%S')}"
+        return CreateInvoiceWithOpenItemCommand(
+            partenaire_id=self.validated_data['partenaire_id'],
+            reference=ref,
+            date_emission=self.validated_data['date_emission'],
+            date_echeance=self.validated_data['date_echeance'],
+            montant_ht=montant_ht,
+            montant_taxe=montant_taxe,
+            montant_total=montant_total,
+            devise=self.validated_data.get('devise', 'MGA'),
+            notes=self.validated_data.get('notes', ''),
+            lignes=[
+                LigneFactureInput(
+                    description=l['description'],
+                    quantite=l['quantite'],
+                    prix_unitaire=l['prix_unitaire'],
+                    taux_taxe=l['taux_taxe'],
+                )
+                for l in lignes_data
+            ],
+        )
+
+
+class FactureCreeeSerializer(serializers.Serializer):
+    facture = FactureSerializer()
+    poste_ouvert = PosteOuvertSerializer()

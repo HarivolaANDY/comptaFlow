@@ -6,13 +6,14 @@ from django.db.models import Sum
 from django.shortcuts import get_object_or_404
 
 from .models import (
-    Partenaire, DocumentFinancier, PosteOuvert, Paiement,
+    Partenaire, DocumentFinancier, Facture, PosteOuvert, Paiement,
     AffectationPaiement, Relance, Litige,
     EvaluationProvision, EcritureProvision, PassationPerte,
     HistoriquePosteOuvert, HistoriqueSoldePartenaire,
 )
 from .serializers import (
-    PartenaireSerializer, DocumentFinancierSerializer, PosteOuvertSerializer,
+    PartenaireSerializer, PartenaireCreateInputSerializer,
+    DocumentFinancierSerializer, PosteOuvertSerializer,
     PosteOuvertDetailSerializer, PaiementSerializer,
     AffectationPaiementSerializer, LitigeSerializer, RelanceSerializer,
     EvaluationProvisionSerializer, EcritureProvisionSerializer,
@@ -26,7 +27,8 @@ from .serializers import (
     WriteOffInputSerializer, ComputeAgingInputSerializer,
     GenerateRemindersInputSerializer, CreateSnapshotInputSerializer,
     CreatePartnerSnapshotInputSerializer, PaiementCreateInputSerializer,
-    DocumentFinanaceInputSerializer,
+    DocumentFinanaceInputSerializer, CreerFactureInputSerializer,
+    FactureSerializer, FactureCreeeSerializer,
 )
 from .filters import (
     PartenaireFilter, DocumentFinancierFilter, PosteOuvertFilter,
@@ -59,12 +61,16 @@ def _run(repo_fn):
 #  PARTENAIRE
 # =============================================================================
 
-class PartenaireViewSet(viewsets.ReadOnlyModelViewSet):
+class PartenaireViewSet(viewsets.ModelViewSet):
     queryset = Partenaire.objects.select_related('compte').all()
-    serializer_class = PartenaireSerializer
     filterset_class = PartenaireFilter
     pagination_class = StandardPagination
     ordering_fields = ['nom', 'code', 'created_at']
+
+    def get_serializer_class(self):
+        if self.action in ('create', 'update', 'partial_update'):
+            return PartenaireCreateInputSerializer
+        return PartenaireSerializer
 
     @action(detail=True, methods=['get'])
     def balance(self, request, pk=None):
@@ -389,3 +395,22 @@ class SnapshotViewSet(viewsets.ReadOnlyModelViewSet):
             ).data,
             status=status.HTTP_201_CREATED,
         ))
+
+
+# =============================================================================
+#  FACTURE (interface de vente unique)
+# =============================================================================
+
+class FactureViewSet(viewsets.ReadOnlyModelViewSet):
+    queryset = Facture.objects.select_related('partenaire').prefetch_related('lignes').all()
+    serializer_class = FactureSerializer
+
+    @action(detail=False, methods=['post'])
+    def creer(self, request):
+        serializer = CreerFactureInputSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        facture, poste = engine.create_invoice_with_open_item(serializer.to_command())
+        return Response(
+            FactureCreeeSerializer({'facture': facture, 'poste_ouvert': poste}).data,
+            status=status.HTTP_201_CREATED,
+        )

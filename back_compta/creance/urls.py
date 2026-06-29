@@ -13,6 +13,7 @@ router.register(r'reminders', views.RelanceViewSet, basename='reminder')
 router.register(r'provisions/evaluations', views.ProvisionEvaluationViewSet, basename='provision-evaluation')
 router.register(r'provisions/entries', views.ProvisionEntryViewSet, basename='provision-entry')
 router.register(r'writeoffs', views.WriteOffViewSet, basename='writeoff')
+router.register(r'factures', views.FactureViewSet, basename='facture')
 router.register(r'snapshots', views.SnapshotViewSet, basename='snapshot')
 
 urlpatterns = [

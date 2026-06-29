@@ -1,7 +1,7 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from decimal import Decimal
 from datetime import date
-from typing import Optional
+from typing import Optional, List
 
 @dataclass(frozen=True)
 class CreateOpenItemCommand:
@@ -102,3 +102,25 @@ class CreateSnapshotCommand:
 class CreatePartnerSnapshotCommand:
     partenaire_id: int
     snapshot_date: date
+
+
+@dataclass(frozen=True)
+class LigneFactureInput:
+    description: str
+    quantite: Decimal
+    prix_unitaire: Decimal
+    taux_taxe: Decimal
+
+
+@dataclass(frozen=True)
+class CreateInvoiceWithOpenItemCommand:
+    partenaire_id: int
+    reference: str
+    date_emission: date
+    date_echeance: date
+    montant_ht: Decimal
+    montant_taxe: Decimal
+    montant_total: Decimal
+    devise: str
+    notes: Optional[str]
+    lignes: List[LigneFactureInput] = field(default_factory=list)

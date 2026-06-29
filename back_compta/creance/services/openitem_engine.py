@@ -8,7 +8,7 @@ from creance.models import (
     PosteOuvert, AffectationPaiement, Paiement, Litige,
     EvaluationProvision, EcritureProvision, PassationPerte,
     Relance, HistoriquePosteOuvert, HistoriqueSoldePartenaire,
-    DocumentFinancier, Partenaire
+    DocumentFinancier, Partenaire, Facture, LigneFacture,
 )
 from .commands import (
     CreateOpenItemCommand, CancelOpenItemCommand, ReopenOpenItemCommand,
@@ -16,7 +16,8 @@ from .commands import (
     UpdateRemainingAmountCommand, UpdateStatusCommand, CreateDisputeCommand,
     ResolveDisputeCommand, EvaluateProvisionCommand, CreateProvisionEntryCommand,
     WriteOffCommand, ComputeAgingCommand, GenerateRemindersCommand,
-    CreateSnapshotCommand, CreatePartnerSnapshotCommand
+    CreateSnapshotCommand, CreatePartnerSnapshotCommand,
+    CreateInvoiceWithOpenItemCommand,
 )
 from .exceptions import (
     NegativeRemainingAmount, AlreadyCancelled, HasAllocations, NotCancelled
@@ -46,6 +47,45 @@ class OpenItemEngine:
         document = get_object_or_404(DocumentFinancier, id=command.document_id)
         from .invoice_service import InvoiceService
         return InvoiceService.create_open_item_from_document(document)
+
+    @transaction.atomic
+    def create_invoice_with_open_item(self, command: CreateInvoiceWithOpenItemCommand):
+        """
+        Crée une facture (Facture + LigneFacture) et son PosteOuvert associé
+        en une seule transaction atomique.
+        """
+        partenaire = get_object_or_404(Partenaire, id=command.partenaire_id)
+
+        facture = Facture.objects.create(
+            partenaire=partenaire,
+            type_document='FACTURE',
+            reference=command.reference,
+            date_emission=command.date_emission,
+            date_echeance=command.date_echeance,
+            montant_total=command.montant_total,
+            statut='VALIDE',
+            montant_ht=command.montant_ht,
+            montant_taxe=command.montant_taxe,
+            devise=command.devise,
+            notes=command.notes or '',
+        )
+
+        for i, ligne in enumerate(command.lignes, start=1):
+            total_ligne = ligne.quantite * ligne.prix_unitaire * (Decimal('1') + ligne.taux_taxe / Decimal('100'))
+            LigneFacture.objects.create(
+                facture=facture,
+                numero_ligne=i,
+                description=ligne.description,
+                quantite=ligne.quantite,
+                prix_unitaire=ligne.prix_unitaire,
+                taux_taxe=ligne.taux_taxe,
+                total_ligne=total_ligne,
+            )
+
+        from .invoice_service import InvoiceService
+        poste = InvoiceService.create_open_item_from_document(facture)
+
+        return facture, poste
 
     @transaction.atomic
     def allocate_payment(self, command: AllocatePaymentCommand) -> AffectationPaiement:
