@@ -250,6 +250,12 @@ export const validateEntry = (lines: TransactionLine[]): { isValid: boolean; err
   return { isValid: errors.length === 0, errors };
 };
 
+export const calculateLineTotal = (quantity: number, unitPrice: number, taxRate: number): number => {
+  const subtotal = quantity * unitPrice;
+  const tax = subtotal * (taxRate / 100);
+  return subtotal + tax;
+};
+
 export const formatCurrency = (amount: number): string => {
   return new Intl.NumberFormat('fr-MG', {
     style: 'currency',
