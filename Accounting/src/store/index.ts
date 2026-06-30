@@ -4,6 +4,8 @@ import grandLivreReducer from '../pages/GrandLivre/redux/grandLivreSlice';
 import balanceReducer from '../pages/Balance/redux/balanceSlice';
 import pcgReducer from '../pages/PCG/redux/pcgSlice';
 import bilanReducer from '../pages/Bilan/redux/bilanSlice';
+import clientReducer from '../pages/Creance/redux/clientSlice';
+import invoiceReducer from '../pages/Creance/redux/invoiceSlice';
 
 export const store = configureStore({
   reducer: {
@@ -12,6 +14,8 @@ export const store = configureStore({
     balance: balanceReducer,
     pcg: pcgReducer,
     bilan: bilanReducer,
+    clients: clientReducer,
+    invoices: invoiceReducer,
   },
 });
 
