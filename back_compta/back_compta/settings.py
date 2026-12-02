@@ -14,20 +14,47 @@ from pathlib import Path
 from dotenv import load_dotenv
 import os
 
+from django.core.exceptions import ImproperlyConfigured
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
-load_dotenv() # charge le .env
+load_dotenv(BASE_DIR / '.env')  # charge back_compta/.env
+
+
+def env_bool(name, default=False):
+    """Lit un booléen dans l'environnement ('1', 'true', 'yes', 'on')."""
+    return (os.getenv(name) or str(default)).strip().lower() in ('1', 'true', 'yes', 'on')
+
+
+def env_list(name, default=''):
+    """Lit une liste séparée par des virgules ; une valeur vide applique le défaut."""
+    value = os.getenv(name) or default
+    return [item.strip() for item in value.split(',') if item.strip()]
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-3$@if-v2z53%n$-^o7yn@(+p-y78kei8mi!-*zsm2!m(0ae@jo'
-
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+# Doit valoir False en production (voir .env.example).
+DEBUG = env_bool('DJANGO_DEBUG', True)
 
-ALLOWED_HOSTS = []
+# SECURITY WARNING: keep the secret key used in production secret!
+# En production, DJANGO_SECRET_KEY doit être défini : aucune valeur par défaut.
+SECRET_KEY = os.getenv('DJANGO_SECRET_KEY', '').strip()
+if not SECRET_KEY and DEBUG:
+    # Valeur de développement uniquement, inutilisable hors DEBUG.
+    SECRET_KEY = 'django-insecure-dev-only-set-DJANGO_SECRET_KEY'
+if not SECRET_KEY:
+    raise ImproperlyConfigured('DJANGO_SECRET_KEY doit être défini quand DJANGO_DEBUG=False.')
+
+ALLOWED_HOSTS = env_list(
+    'DJANGO_ALLOWED_HOSTS',
+    'localhost,127.0.0.1,[::1]' if DEBUG else '',
+)
+if not DEBUG and not ALLOWED_HOSTS:
+    raise ImproperlyConfigured(
+        'DJANGO_ALLOWED_HOSTS doit être défini quand DJANGO_DEBUG=False.'
+    )
 
 
 # Application definition
@@ -168,13 +195,16 @@ SIMPLE_JWT = {
     'AUTH_HEADER_TYPES': ('Bearer',),
 }
 
-# CORS: allow local React dev server. In production, tighten this.
+# CORS: the local React dev server is allowed by default; in production,
+# set DJANGO_CORS_ALLOWED_ORIGINS to the frontend origin(s), comma separated.
+# An empty list is valid when the frontend is served from the same origin
+# as the API, hence no fail-fast here.
 # Allow credentials so cookies (HttpOnly) can be sent from the browser
 CORS_ALLOW_CREDENTIALS = True
-CORS_ALLOWED_ORIGINS = [
-    'http://localhost:5173',
-    'http://127.0.0.1:5173',
-]
+CORS_ALLOWED_ORIGINS = env_list(
+    'DJANGO_CORS_ALLOWED_ORIGINS',
+    'http://localhost:5173,http://127.0.0.1:5173' if DEBUG else '',
+)
 
 CORS_ALLOW_METHODS = [
     'GET',

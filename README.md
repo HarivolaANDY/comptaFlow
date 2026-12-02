@@ -22,10 +22,13 @@ py -m venv venv
 # Activer l'env (Windows: venv\Scripts\activate | Mac/Linux: source venv/bin/activate)
 .\venv\Scripts\activate
 pip install -r requirements.txt
+cp .env.example .env
 py manage.py migrate
 py manage.py runserver
 ```
 *Le backend tourne sur `http://localhost:8000`*
+
+> **`DJANGO_SECRET_KEY`, `DJANGO_DEBUG`, `DJANGO_ALLOWED_HOSTS`, `DJANGO_CORS_ALLOWED_ORIGINS`** (définies dans `back_compta/.env`, modèle dans `back_compta/.env.example`) : en production, `DJANGO_DEBUG=False` et une clé secrète générée sont **obligatoires** — le démarrage échoue explicitement si l'une des deux manque. `DJANGO_CORS_ALLOWED_ORIGINS` doit lister l'origine du frontend dès qu'il est servi depuis un autre domaine que l'API, faute de quoi le navigateur bloque les appels.
 
 ### 2. Configuration du Frontend
 
