@@ -44,8 +44,7 @@ const pcgSlice = createSlice({
       })
       .addCase(fetchAccounts.rejected, (state, action) => {
         state.loading = false;
-        state.error =
-          (action.payload as string) || action.error.message || 'Erreur lors du chargement du plan comptable';
+        state.error = (action.payload as string) || 'Erreur lors du chargement du plan comptable';
       })
       .addCase(createAccount.fulfilled, (state, action) => {
         state.accounts.push(action.payload);

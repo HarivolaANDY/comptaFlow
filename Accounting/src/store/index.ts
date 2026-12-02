@@ -17,3 +17,8 @@ export const store = configureStore({
 
 export type RootState = ReturnType<typeof store.getState>;
 export type AppDispatch = typeof store.dispatch;
+
+// Erreur de chargement des données de base, pour les pages qui dépendent à la
+// fois des écritures et des comptes.
+export const selectDataError = (state: RootState) =>
+  state.journal.error ?? state.pcg.error;

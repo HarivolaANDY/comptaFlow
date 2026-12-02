@@ -13,16 +13,14 @@ const api = axios.create({
   },
 });
 
-// Message lisible pour un echec d'appel API (detail DRF, message generique
-// du serveur, ou serveur injoignable).
+// Message lisible pour un échec d'appel API : détail DRF, message du serveur,
+// ou serveur injoignable quand la requête n'a pas abouti.
 export const apiErrorMessage = (error: any, fallback: string): string => {
   const data = error?.response?.data;
-  if (typeof data === 'string' && data.trim()) return data;
-
-  const message = data?.message || data?.detail;
+  const message = (typeof data === 'string' ? data : '') || data?.message || data?.detail;
   if (message) return message;
 
-  if (error?.message === 'Network Error') return `${fallback} (serveur injoignable)`;
+  if (!error?.response) return `${fallback} (serveur injoignable)`;
   return error?.message || fallback;
 };
 

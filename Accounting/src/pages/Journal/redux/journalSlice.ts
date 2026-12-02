@@ -68,8 +68,7 @@ const journalSlice = createSlice({
       })
       .addCase(fetchEntries.rejected, (state, action) => {
         state.loading = false;
-        state.error =
-          (action.payload as string) || action.error.message || 'Erreur lors du chargement des écritures';
+        state.error = (action.payload as string) || 'Erreur lors du chargement des écritures';
       })
       // Create entry
       .addCase(createEntry.fulfilled, (state, action) => {

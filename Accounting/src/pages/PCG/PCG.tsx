@@ -4,6 +4,7 @@ import Table, { TableColumn } from '../../components/UI/Table';
 import Modal from '../../components/UI/Modal';
 import Button from '../../components/UI/Button';
 import AccountForm from '../../components/Forms/AccountForm';
+import ErrorBanner from '../../components/UI/ErrorBanner';
 import { Account } from '../../types/accounting';
 import { useAppDispatch, useAppSelector } from '../../hooks/redux';
 import { setShowModal, setEditingAccount } from './redux/pcgSlice';
@@ -12,7 +13,7 @@ import { formatCurrency } from '../../utils/calculations';
 
 const PCG: React.FC = () => {
   const dispatch = useAppDispatch();
-  const { accounts, showModal, editingAccount, loading } = useAppSelector(state => state.pcg);
+  const { accounts, showModal, editingAccount, loading, error } = useAppSelector(state => state.pcg);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [isImporting, setIsImporting] = useState(false);
 
@@ -229,6 +230,10 @@ const PCG: React.FC = () => {
       reader.readAsText(file);
     }
   };
+
+  if (error) {
+    return <ErrorBanner message={error} onRetry={() => dispatch(fetchAccounts())} />;
+  }
 
   if (loading || isImporting) {
     return (

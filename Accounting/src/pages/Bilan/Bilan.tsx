@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo } from 'react';
 import { ArrowUpFromLine, Filter, BarChart3, PieChart } from 'lucide-react';
 import Button from '../../components/UI/Button';
+import ErrorBanner from '../../components/UI/ErrorBanner';
 import DateRangePicker from '../../components/UI/DateRangePicker';
 import { useAppDispatch, useAppSelector } from '../../hooks/redux';
 import { setShowFilters, setViewMode, setDateRange } from './redux/bilanSlice';
@@ -8,12 +9,14 @@ import { exportBilan } from './redux/bilanAsyncThunk';
 import { fetchEntries } from '../Journal/redux/journalAsyncThunk';
 import { fetchAccounts } from '../PCG/redux/pcgAsyncThunk';
 import { calculateBalance, formatCurrency, formatDate, isActifAccount, isPassifAccount } from '../../utils/calculations';
+import { selectDataError } from '../../store';
 
 const Bilan: React.FC = () => {
   const dispatch = useAppDispatch();
   const { showFilters, viewMode, dateRange } = useAppSelector(state => state.bilan);
   const { entries } = useAppSelector(state => state.journal);
   const { accounts } = useAppSelector(state => state.pcg);
+  const error = useAppSelector(selectDataError);
 
   useEffect(() => {
     dispatch(fetchEntries());
@@ -42,6 +45,18 @@ const Bilan: React.FC = () => {
   const handleExport = () => {
     dispatch(exportBilan({ type: viewMode, data: { source: 'balance', items: balanceData } }));
   };
+
+  if (error) {
+    return (
+      <ErrorBanner
+        message={error}
+        onRetry={() => {
+          dispatch(fetchEntries());
+          dispatch(fetchAccounts());
+        }}
+      />
+    );
+  }
 
   return (
     <div className="space-y-6">

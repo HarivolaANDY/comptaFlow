@@ -11,13 +11,14 @@ import { exportBalance } from './redux/balanceAsyncThunk';
 import { fetchEntries } from '../Journal/redux/journalAsyncThunk';
 import { fetchAccounts } from '../PCG/redux/pcgAsyncThunk';
 import { calculateBalance, formatCurrency } from '../../utils/calculations';
+import { selectDataError } from '../../store';
 
 const Balance: React.FC = () => {
   const dispatch = useAppDispatch();
   const { showFilters, showZeroBalance, dateRange } = useAppSelector(state => state.balance);
-  const { entries, error: entriesError } = useAppSelector(state => state.journal);
-  const { accounts, error: accountsError } = useAppSelector(state => state.pcg);
-  const error = entriesError ?? accountsError;
+  const { entries } = useAppSelector(state => state.journal);
+  const { accounts } = useAppSelector(state => state.pcg);
+  const error = useAppSelector(selectDataError);
 
   useEffect(() => {
     dispatch(fetchEntries());
@@ -137,7 +138,15 @@ const Balance: React.FC = () => {
   };
 
   if (error) {
-    return <ErrorBanner message={error} />;
+    return (
+      <ErrorBanner
+        message={error}
+        onRetry={() => {
+          dispatch(fetchEntries());
+          dispatch(fetchAccounts());
+        }}
+      />
+    );
   }
 
   return (

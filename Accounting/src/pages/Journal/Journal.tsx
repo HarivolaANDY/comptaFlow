@@ -27,6 +27,7 @@ import {
 } from './redux/journalAsyncThunk';
 import { fetchAccounts, createAccount } from '../PCG/redux/pcgAsyncThunk';
 import { formatCurrency, formatDate } from '../../utils/calculations';
+import { selectDataError } from '../../store';
 
 const Journal: React.FC = () => {
   const dispatch = useAppDispatch();
@@ -35,11 +36,11 @@ const Journal: React.FC = () => {
     showFilters,
     editingEntry,
     dateRange,
-    loading,
-    error
+    loading
   } = useAppSelector(state => state.journal);
 
-  const { accounts, error: accountsError } = useAppSelector(state => state.pcg);
+  const { accounts } = useAppSelector(state => state.pcg);
+  const error = useAppSelector(selectDataError);
   const filteredEntries = useAppSelector(selectFilteredEntries);
   const totals = useAppSelector(selectTotals);
 
@@ -213,10 +214,16 @@ const Journal: React.FC = () => {
     );
   }
 
-  const displayError = error ?? accountsError;
-
-  if (displayError) {
-    return <ErrorBanner message={displayError} />;
+  if (error) {
+    return (
+      <ErrorBanner
+        message={error}
+        onRetry={() => {
+          dispatch(fetchEntries());
+          dispatch(fetchAccounts());
+        }}
+      />
+    );
   }
 
   return (
