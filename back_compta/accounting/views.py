@@ -4,7 +4,6 @@ from rest_framework import status
 from django.shortcuts import get_object_or_404
 from django.db import transaction
 from django.utils import timezone
-from datetime import date
 from collections import defaultdict
 import re
 import pdfplumber
@@ -14,6 +13,7 @@ from users.models import User
 from .utils import parse_data
 from .utils_excel import read_excel_file
 from .models import Account, JournalEntry, TransactionLine
+from .services.openingEntryServices import sync_opening_entry
 from .serializers import (
     AccountSerializer,
     JournalEntrySerializer,
@@ -21,87 +21,6 @@ from .serializers import (
     ExcelImportSerializer,
     BulkImportSerializer
 )
-
-
-# =========================
-# HELPER FUNCTIONS
-# =========================
-def create_opening_entry_for_account(account, user=None):
-    """
-    Crée une écriture d'ouverture pour un compte avec solde initial.
-    - Si soldeInitial > 0: Débit sur le compte, Crédit sur "Bilan initial" (1061)
-    - Si soldeInitial < 0: Crédit sur le compte, Débit sur "Bilan initial" (1061)
-    """
-    if account.soldeInitial == 0:
-        return None  # Pas d'écriture si solde initial est 0
-
-    try:
-        with transaction.atomic():
-            # Créer ou récupérer le compte "Bilan initial" (1061)
-            opening_account, created = Account.objects.get_or_create(
-                numero='1061',
-                defaults={
-                    'intitule': 'Bilan initial',
-                    'classe': 1,
-                    'type': 'Passif',
-                    'nature': 'crediteur',
-                    'soldeInitial': 0,
-                    'owner': user,
-                }
-            )
-
-            # Créer l'écriture d'ouverture
-            opening_entry = JournalEntry.objects.create(
-                date=date(date.today().year, 1, 1),
-                numeroEcriture=f'INITIAL-{account.id}',
-                libelle=f'Solde initial - {account.intitule}',
-                reference=account.numero,
-                nature='Ouverture',
-                owner=user,
-            )
-
-            # Créer les deux lignes (équilibrées)
-            if account.soldeInitial > 0:
-                # Débit sur le compte, Crédit sur "Bilan initial"
-                TransactionLine.objects.create(
-                    journal_entry=opening_entry,
-                    account=account,
-                    accountNumber=account.numero,
-                    accountName=account.intitule,
-                    debit=account.soldeInitial,
-                    credit=0,
-                )
-                TransactionLine.objects.create(
-                    journal_entry=opening_entry,
-                    account=opening_account,
-                    accountNumber=opening_account.numero,
-                    accountName=opening_account.intitule,
-                    debit=0,
-                    credit=account.soldeInitial,
-                )
-            else:
-                # Crédit sur le compte, Débit sur "Bilan initial"
-                TransactionLine.objects.create(
-                    journal_entry=opening_entry,
-                    account=account,
-                    accountNumber=account.numero,
-                    accountName=account.intitule,
-                    debit=0,
-                    credit=abs(account.soldeInitial),
-                )
-                TransactionLine.objects.create(
-                    journal_entry=opening_entry,
-                    account=opening_account,
-                    accountNumber=opening_account.numero,
-                    accountName=opening_account.intitule,
-                    debit=abs(account.soldeInitial),
-                    credit=0,
-                )
-
-            return opening_entry
-    except Exception as e:
-        print(f"Erreur création écriture d'ouverture pour {account.numero}: {e}")
-        return None
 
 
 # =========================
@@ -123,14 +42,9 @@ def account_list(request, pk=None):
         if serializer.is_valid():
             accounts = serializer.save(owner=None)  # pas d'user en mode debug
 
-            # Créer les écritures d'ouverture pour les comptes avec solde initial
-            if many:
-                for account in accounts:
-                    if account.soldeInitial != 0:
-                        create_opening_entry_for_account(account, user=None)
-            else:
-                if accounts.soldeInitial != 0:
-                    create_opening_entry_for_account(accounts, user=None)
+            # Aligner les écritures d'ouverture sur les soldes initiaux déclarés
+            for account in (accounts if many else [accounts]):
+                sync_opening_entry(account)
 
             return Response(serializer.data, status=status.HTTP_201_CREATED)
 
@@ -144,7 +58,8 @@ def account_list(request, pk=None):
 
         serializer = AccountSerializer(account, data=request.data, partial=True)
         if serializer.is_valid():
-            serializer.save()
+            account = serializer.save()
+            sync_opening_entry(account)
             return Response(AccountSerializer(account).data)
 
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
@@ -243,13 +158,13 @@ def import_pcg(request):
     if not isinstance(data, list):
         return Response({'detail': 'Expected list'}, status=400)
 
-    to_create = []
-    for item in data:
-        numero = item.get('numero')
-        if not numero:
-            continue
-        to_create.append(
-            Account(
+    created = 0
+    with transaction.atomic():
+        for item in data:
+            numero = item.get('numero')
+            if not numero:
+                continue
+            account = Account.objects.create(
                 owner=None,
                 numero=numero,
                 intitule=item.get('intitule', ''),
@@ -258,12 +173,10 @@ def import_pcg(request):
                 nature=item.get('nature'),
                 soldeInitial=item.get('soldeInitial') or 0,
             )
-        )
+            sync_opening_entry(account)
+            created += 1
 
-    with transaction.atomic():
-        Account.objects.bulk_create(to_create)
-
-    return Response({'created': len(to_create)})
+    return Response({'created': created})
 
 
 def _parse_pcg_pdf(file_obj) -> list[dict]:

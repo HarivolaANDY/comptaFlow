@@ -64,7 +64,7 @@ const GrandLivre: React.FC = () => {
     const accountBalances = new Map<string, number>();
 
     accounts.forEach(account => {
-      accountBalances.set(account.id, account.soldeInitial);
+      accountBalances.set(account.id, 0);
     });
 
     const sortedEntries = [...filteredEntries].sort((a, b) =>
