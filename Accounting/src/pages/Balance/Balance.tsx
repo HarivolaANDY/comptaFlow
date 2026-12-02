@@ -3,6 +3,7 @@ import { ArrowUpFromLine, Filter } from 'lucide-react';
 import Table, { TableColumn } from '../../components/UI/Table';
 import Button from '../../components/UI/Button';
 import DateRangePicker from '../../components/UI/DateRangePicker';
+import ErrorBanner from '../../components/UI/ErrorBanner';
 import { BalanceItem } from '../../types/accounting';
 import { useAppDispatch, useAppSelector } from '../../hooks/redux';
 import { setShowFilters, setShowZeroBalance, setDateRange } from './redux/balanceSlice';
@@ -14,8 +15,9 @@ import { calculateBalance, formatCurrency } from '../../utils/calculations';
 const Balance: React.FC = () => {
   const dispatch = useAppDispatch();
   const { showFilters, showZeroBalance, dateRange } = useAppSelector(state => state.balance);
-  const { entries } = useAppSelector(state => state.journal);
-  const { accounts } = useAppSelector(state => state.pcg);
+  const { entries, error: entriesError } = useAppSelector(state => state.journal);
+  const { accounts, error: accountsError } = useAppSelector(state => state.pcg);
+  const error = entriesError ?? accountsError;
 
   useEffect(() => {
     dispatch(fetchEntries());
@@ -133,6 +135,10 @@ const Balance: React.FC = () => {
   const handleExport = () => {
     dispatch(exportBalance({ balanceData, dateRange }));
   };
+
+  if (error) {
+    return <ErrorBanner message={error} />;
+  }
 
   return (
     <div className="space-y-6">

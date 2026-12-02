@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import Button from '../../components/UI/Button';
 import DateRangePicker from '../../components/UI/DateRangePicker';
+import ErrorBanner from '../../components/UI/ErrorBanner';
 import { useAppDispatch, useAppSelector } from '../../hooks/redux';
 import {
   setSelectedAccountId,
@@ -24,7 +25,7 @@ const GrandLivre: React.FC = () => {
   const dispatch = useAppDispatch();
   const { selectedAccountId, showFilters, searchTerm, dateRange } = useAppSelector(state => state.grandLivre);
   const { entries, loading: entriesLoading, error: entriesError } = useAppSelector(state => state.journal);
-  const { accounts, loading: accountsLoading } = useAppSelector(state => state.pcg);
+  const { accounts, loading: accountsLoading, error: accountsError } = useAppSelector(state => state.pcg);
 
   const [currentPage, setCurrentPage] = useState(1);
   const ITEMS_PER_PAGE = 20;
@@ -138,6 +139,12 @@ const GrandLivre: React.FC = () => {
   }, [filteredAccounts]);
 
   const classNames = { 1: 'Capitaux', 2: 'Immobilisations', 3: 'Stocks', 4: 'Tiers', 5: 'Financiers', 6: 'Charges', 7: 'Produits', 8: 'Spéciaux' };
+
+  const error = entriesError ?? accountsError;
+
+  if (error) {
+    return <ErrorBanner message={error} />;
+  }
 
   if (entriesLoading || accountsLoading) {
     return (

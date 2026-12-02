@@ -5,6 +5,7 @@ import ScanDocumentModal from '../../components/Modals/ScanDocumentModal';
 import Button from '../../components/UI/Button';
 import Modal from '../../components/UI/Modal';
 import DateRangePicker from '../../components/UI/DateRangePicker';
+import ErrorBanner from '../../components/UI/ErrorBanner';
 import EntryForm from '../../components/Forms/EntryForm';
 import { useAppDispatch, useAppSelector } from '../../hooks/redux';
 import api from '../../api';
@@ -38,7 +39,7 @@ const Journal: React.FC = () => {
     error
   } = useAppSelector(state => state.journal);
 
-  const { accounts } = useAppSelector(state => state.pcg);
+  const { accounts, error: accountsError } = useAppSelector(state => state.pcg);
   const filteredEntries = useAppSelector(selectFilteredEntries);
   const totals = useAppSelector(selectTotals);
 
@@ -212,12 +213,10 @@ const Journal: React.FC = () => {
     );
   }
 
-  if (error) {
-    return (
-      <div className="bg-red-900 border border-red-700 text-red-100 px-4 py-3 rounded-lg">
-        Erreur: {error}
-      </div>
-    );
+  const displayError = error ?? accountsError;
+
+  if (displayError) {
+    return <ErrorBanner message={displayError} />;
   }
 
   return (
