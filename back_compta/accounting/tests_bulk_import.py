@@ -10,8 +10,9 @@ class BulkImportTests(TestCase):
         self.client = APIClient()
         self.user = User.objects.create_user(email='u2@example.com', password='pass', role='comptable')
         self.client.force_authenticate(self.user)
-        # create an account that will be linked
+        # create the accounts that will be linked
         self.account = Account.objects.create(owner=self.user, numero='411000', intitule='Clients', classe=4, type='Actif')
+        Account.objects.create(owner=self.user, numero='701000', intitule='Ventes', classe=7, type='Produit')
 
     def test_import_simple(self):
         payload = {

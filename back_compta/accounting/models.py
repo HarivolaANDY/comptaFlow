@@ -37,7 +37,7 @@ class JournalEntry(models.Model):
 	updated_at = models.DateTimeField(auto_now=True)  # Date de modification
 
 	def __str__(self):
-		return f"{self.numero_ecriture} - {self.libelle}"
+		return f"{self.numeroEcriture} - {self.libelle}"
 
 # Modèle Django pour une ligne de transaction liée à une écriture et un compte
 class TransactionLine(models.Model):

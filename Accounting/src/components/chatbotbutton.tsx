@@ -1,5 +1,5 @@
-import React, { useState, useRef, useEffect } from 'react';
-import axios from 'axios';
+import { useState, useRef, useEffect } from 'react';
+import api from '../api';
 
 interface Message {//Définit Structure d'un message 
   type: 'USER' | 'BOT';//soit un User, soit un Bot , et pas autre chose
@@ -61,8 +61,8 @@ export default function ChatbotButton() {
     try {
       console.log('📤 Envoi de la question à Django...');
       
-      const response = await axios.post(
-        'http://localhost:8000/api/chat/',
+      const response = await api.post(
+        '/chat/',
         // ☝️ Envoie une requête POST(POST = "envoie des données") à cette URL
         {
           question: question,

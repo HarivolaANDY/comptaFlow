@@ -1,18 +1,16 @@
 // Service Axios pour les comptes comptables
 // Envoi et récupération des comptes via l'API Django
-import axios from 'axios';
-
-const API_BASE_URL = 'http://localhost:8000/api';
+import api from './index';
 
 // Crée un nouveau compte
-export const createAccount = async (accountData) => {
+export const createAccount = async (accountData: any) => {
   // Envoi du formulaire Account au backend Django
-  const response = await axios.post(`${API_BASE_URL}/accounts/`, accountData);
+  const response = await api.post('/accounts/', accountData);
   return response.data;
 };
 
 // Récupère la liste des comptes
 export const fetchAccounts = async () => {
-  const response = await axios.get(`${API_BASE_URL}/accounts/`);
+  const response = await api.get('/accounts/');
   return response.data;
 };

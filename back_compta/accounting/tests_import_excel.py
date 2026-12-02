@@ -2,6 +2,7 @@ from django.test import TestCase
 from django.urls import reverse
 from rest_framework.test import APIClient
 from django.contrib.auth import get_user_model
+from .models import Account
 import io
 import pandas as pd
 
@@ -13,6 +14,8 @@ class ExcelImportTests(TestCase):
 		self.client = APIClient()
 		self.user = User.objects.create_user(email='u@example.com', password='pass', role='comptable')
 		self.client.force_authenticate(self.user)
+		for numero in ('50', '51', '60', '61', '62'):
+			Account.objects.create(owner=self.user, numero=numero, intitule=f'Compte {numero}', classe=int(numero[0]), type='Actif')
 
 	def make_excel_bytes(self, rows):
 		df = pd.DataFrame(rows)
@@ -29,7 +32,7 @@ class ExcelImportTests(TestCase):
 		buf = self.make_excel_bytes(rows)
 		resp = self.client.post('/api/entries/import-excel/', {'file': buf}, format='multipart')
 		self.assertEqual(resp.status_code, 201)
-		self.assertIn('created_entries', resp.data)
+		self.assertIn('created', resp.data)
 
 	def test_empty_sheet(self):
 		# empty df
@@ -52,4 +55,4 @@ class ExcelImportTests(TestCase):
 		buf = self.make_excel_bytes(rows)
 		resp = self.client.post('/api/entries/import-excel/', {'file': buf}, format='multipart')
 		self.assertEqual(resp.status_code, 201)
-		self.assertEqual(resp.data['created_entries'], 2)
+		self.assertEqual(resp.data['created'], 2)

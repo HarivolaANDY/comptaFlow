@@ -1,7 +1,25 @@
 
+from django.db import transaction
 from rest_framework import serializers
 from .models import Account, JournalEntry, TransactionLine
 from .services.journalEntryServices import create_journal_entry, update_journal_entry
+
+
+def resolve_account(acct_num):
+    """Retourne le compte du numéro indiqué, sinon refuse l'import explicitement."""
+    numero = str(acct_num or '').strip()
+    account = Account.objects.filter(numero=numero).first() if numero else None
+    if account is None:
+        raise serializers.ValidationError(
+            {'account': f"Compte introuvable : {numero or '(vide)'}."}
+        )
+    return account
+
+
+class DuplicateJournalEntryError(serializers.ValidationError):
+    """Écriture déjà existante (même numeroEcriture et même date) : 409 Conflict."""
+
+    status_code = 409
 
 
 # Serializer pour le modèle Account
@@ -59,7 +77,6 @@ class ExcelImportLineSerializer(serializers.Serializer):
     libelle = serializers.CharField()
     nature = serializers.CharField(allow_blank=True, required=False)
     account = serializers.CharField(allow_blank=True, required=False)
-    accountName = serializers.CharField(allow_blank=True, required=False)
     debit = serializers.FloatField(required=False, default=0)
     credit = serializers.FloatField(required=False, default=0)
     calculatedAmount = serializers.FloatField(required=False, default=0)
@@ -77,7 +94,6 @@ class ExcelImportLineSerializer(serializers.Serializer):
             'libelle': ret.get('libelle'),
             'nature': ret.get('nature', ''),
             'account': ret.get('account', ''),
-            'accountName': ret.get('accountName', ''),
             'debit': ret.get('debit', 0) or 0,
             'credit': ret.get('credit', 0) or 0,
             'calculatedAmount': ret.get('calculatedAmount', 0) or 0,
@@ -90,6 +106,7 @@ class ExcelImportLineSerializer(serializers.Serializer):
 class ExcelImportSerializer(serializers.Serializer):
     lines = ExcelImportLineSerializer(many=True)
 
+    @transaction.atomic
     def create(self, validated_data):
         # Create JournalEntry and TransactionLine objects grouped by (numeroEcriture, date, libelle)
         user = None
@@ -125,20 +142,13 @@ class ExcelImportSerializer(serializers.Serializer):
 
             tl_objs = []
             for item in group_lines:
-                # try to find account by numero for this user
-                acct = None
-                acct_num = item.get('account') or ''
-                if acct_num:
-                    try:
-                        acct = Account.objects.get(numero=str(acct_num), owner=user)
-                    except Account.DoesNotExist:
-                        acct = None
+                account = resolve_account(item.get('account'))
 
                 tl = TransactionLine(
                     journal_entry=je,
-                    account=acct,
-                    accountNumber=acct_num or None,
-                    accountName=item.get('accountName') or None,
+                    account=account,
+                    accountNumber=account.numero,
+                    accountName=account.intitule,
                     debit=item.get('debit') or 0,
                     credit=item.get('credit') or 0,
                     calculatedAmount=item.get('calculatedAmount') or 0,
@@ -189,6 +199,7 @@ class BulkJournalEntrySerializer(serializers.Serializer):
 class BulkImportSerializer(serializers.Serializer):
     entries = BulkJournalEntrySerializer(many=True)
 
+    @transaction.atomic
     def create(self, validated_data):
         from django.utils import timezone
         created = []
@@ -203,8 +214,9 @@ class BulkImportSerializer(serializers.Serializer):
             date = entry.get('date')
             # duplicate check
             if JournalEntry.objects.filter(numeroEcriture=numero, date=date).exists():
-                # signal duplicate by raising a special ValidationError
-                raise serializers.ValidationError({'detail': f'Duplicate entry for numeroEcriture {numero} and date {date}.'})
+                raise DuplicateJournalEntryError(
+                    {'detail': f'Duplicate entry for numeroEcriture {numero} and date {date}.'}
+                )
 
             je = JournalEntry(
                 date=date,
@@ -221,19 +233,13 @@ class BulkImportSerializer(serializers.Serializer):
 
             tlines = []
             for ln in entry.get('lines', []):
-                acct = None
-                acct_num = ln.get('accountNumber')
-                if acct_num:
-                    try:
-                        acct = Account.objects.get(numero=str(acct_num), owner=user)
-                    except Account.DoesNotExist:
-                        acct = None
+                account = resolve_account(ln.get('accountNumber'))
 
                 tl = TransactionLine(
                     journal_entry=je,
-                    account=acct,
-                    accountNumber=acct_num or None,
-                    accountName=ln.get('accountName') or None,
+                    account=account,
+                    accountNumber=account.numero,
+                    accountName=account.intitule,
                     debit=ln.get('debit') or 0,
                     credit=ln.get('credit') or 0,
                     calculatedAmount=ln.get('calculatedAmount') or 0,

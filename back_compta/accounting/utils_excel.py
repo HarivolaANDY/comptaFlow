@@ -1,10 +1,9 @@
-import io
-from django.core.exceptions import ValidationError
+from rest_framework.exceptions import ValidationError
 import pandas as pd
 from datetime import datetime
 
 
-REQUIRED_COLUMNS = ['date', 'reference', 'numeroEcriture', 'libelle', 'nature', 'account', 'accountName', 'debit', 'credit', 'calculatedAmount', 'percentage', 'lineNature']
+REQUIRED_COLUMNS = ['date', 'reference', 'numeroEcriture', 'libelle', 'nature', 'account', 'debit', 'credit', 'calculatedAmount', 'percentage', 'lineNature']
 
 
 def read_excel_file(uploaded_file):
@@ -23,15 +22,14 @@ def read_excel_file(uploaded_file):
 
     # normalize column names to expected lowercase keys
     df.columns = [str(c).strip() for c in df.columns]
-    lower_map = {c: c.strip() for c in df.columns}
-    # try to map common variations
+    # mapping insensible à la casse : 'numeroEcriture' et 'numeroecriture' désignent la même colonne
     col_map = {}
     for col in df.columns:
         key = col.strip()
         low = key.lower()
         col_map[low] = col
 
-    missing = [c for c in REQUIRED_COLUMNS if c not in col_map]
+    missing = [c for c in REQUIRED_COLUMNS if c.lower() not in col_map]
     if missing:
         # attempt to match common alternates (e.g., accountNumber->account)
         # If still missing, raise
@@ -42,7 +40,7 @@ def read_excel_file(uploaded_file):
     for _, r in df.iterrows():
         row = {}
         for key in REQUIRED_COLUMNS:
-            raw_col = col_map.get(key)
+            raw_col = col_map.get(key.lower())
             val = r[raw_col] if raw_col in r.index else None
             row[key] = val
 
@@ -80,7 +78,7 @@ def read_excel_file(uploaded_file):
                 row[nfield] = 0
 
         # string fields cleanup
-        for s in ('reference', 'numeroEcriture', 'libelle', 'nature', 'account', 'accountName', 'lineNature'):
+        for s in ('reference', 'numeroEcriture', 'libelle', 'nature', 'account', 'lineNature'):
             v = row.get(s)
             if pd.isna(v):
                 row[s] = ''

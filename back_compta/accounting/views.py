@@ -339,7 +339,7 @@ def import_entries_excel(request):
 
     if serializer.is_valid():
         result = serializer.save()
-        return Response({'created': result.get('created_entries')})
+        return Response({'created': result.get('created_entries')}, status=status.HTTP_201_CREATED)
 
     return Response(serializer.errors, status=400)
 
@@ -515,6 +515,6 @@ def import_entries_bulk(request):
         return Response({
             "created": result.get("created_count", 0),
             "entries": JournalEntrySerializer(result.get("entries", []), many=True).data
-        })
+        }, status=status.HTTP_201_CREATED)
 
     return Response(serializer.errors, status=400)
