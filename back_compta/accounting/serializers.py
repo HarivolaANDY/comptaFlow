@@ -3,17 +3,13 @@ from django.db import transaction
 from rest_framework import serializers
 from .models import Account, JournalEntry, TransactionLine
 from .services.journalEntryServices import create_journal_entry, update_journal_entry
+from .utils import check_balance
 
 
 def resolve_account(acct_num):
-    """Retourne le compte du numéro indiqué, sinon refuse l'import explicitement."""
+    """Retourne le compte du numéro indiqué, ou None s'il n'existe pas."""
     numero = str(acct_num or '').strip()
-    account = Account.objects.filter(numero=numero).first() if numero else None
-    if account is None:
-        raise serializers.ValidationError(
-            {'account': f"Compte introuvable : {numero or '(vide)'}."}
-        )
-    return account
+    return Account.objects.filter(numero=numero).first() if numero else None
 
 
 class DuplicateJournalEntryError(serializers.ValidationError):
@@ -123,7 +119,28 @@ class ExcelImportSerializer(serializers.Serializer):
             groups.setdefault(key, []).append(ln)
 
         created_entries = []
+        warnings = []
         for (numeroEcriture, date, libelle), group_lines in groups.items():
+            entry_label = f"Écriture '{numeroEcriture} – {libelle}' ({date})"
+
+            # Même règle que la création manuelle et l'import JSON : l'écriture déséquilibrée est ignorée
+            if not check_balance(group_lines):
+                warnings.append(f"{entry_label} non équilibrée. Ignorée.")
+                continue
+
+            # Même règle que l'import JSON : un compte inconnu fait ignorer l'écriture
+            resolved_lines = [(item, resolve_account(item.get('account'))) for item in group_lines]
+            missing = sorted({
+                str(item.get('account') or '').strip()
+                for item, account in resolved_lines
+                if account is None
+            })
+            if missing:
+                warnings.append(
+                    f"{entry_label} ignorée : compte(s) introuvable(s) : {', '.join(missing)}."
+                )
+                continue
+
             # take first line for reference and nature
             first = group_lines[0]
             je = JournalEntry(
@@ -141,9 +158,7 @@ class ExcelImportSerializer(serializers.Serializer):
             je.save()
 
             tl_objs = []
-            for item in group_lines:
-                account = resolve_account(item.get('account'))
-
+            for item, account in resolved_lines:
                 tl = TransactionLine(
                     journal_entry=je,
                     account=account,
@@ -160,7 +175,7 @@ class ExcelImportSerializer(serializers.Serializer):
             TransactionLine.objects.bulk_create(tl_objs)
             created_entries.append(je)
 
-        return {'created_entries': len(created_entries)}
+        return {'created_entries': len(created_entries), 'warnings': warnings}
 
 
 # Serializers for bulk JSON import
@@ -234,6 +249,10 @@ class BulkImportSerializer(serializers.Serializer):
             tlines = []
             for ln in entry.get('lines', []):
                 account = resolve_account(ln.get('accountNumber'))
+                if account is None:
+                    raise serializers.ValidationError(
+                        {'account': f"Compte introuvable : {ln.get('accountNumber') or '(vide)'}."}
+                    )
 
                 tl = TransactionLine(
                     journal_entry=je,

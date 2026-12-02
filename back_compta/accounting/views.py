@@ -339,7 +339,20 @@ def import_entries_excel(request):
 
     if serializer.is_valid():
         result = serializer.save()
-        return Response({'created': result.get('created_entries')}, status=status.HTTP_201_CREATED)
+        created = result.get('created_entries')
+        warnings = result.get('warnings', [])
+
+        response_data = {'created': created}
+        if warnings:
+            response_data['warnings'] = warnings
+
+        # 207 Multi-Status si import partiel, 201 si tout OK, 400 si rien créé
+        if not created:
+            return Response(response_data, status=status.HTTP_400_BAD_REQUEST)
+        return Response(
+            response_data,
+            status=status.HTTP_207_MULTI_STATUS if warnings else status.HTTP_201_CREATED,
+        )
 
     return Response(serializer.errors, status=400)
 

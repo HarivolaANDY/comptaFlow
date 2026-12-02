@@ -2,7 +2,7 @@ from django.test import TestCase
 from django.urls import reverse
 from rest_framework.test import APIClient
 from django.contrib.auth import get_user_model
-from .models import Account
+from .models import Account, JournalEntry
 import io
 import pandas as pd
 
@@ -14,7 +14,7 @@ class ExcelImportTests(TestCase):
 		self.client = APIClient()
 		self.user = User.objects.create_user(email='u@example.com', password='pass', role='comptable')
 		self.client.force_authenticate(self.user)
-		for numero in ('50', '51', '60', '61', '62'):
+		for numero in ('50', '51', '60', '61', '62', '63'):
 			Account.objects.create(owner=self.user, numero=numero, intitule=f'Compte {numero}', classe=int(numero[0]), type='Actif')
 
 	def make_excel_bytes(self, rows):
@@ -23,6 +23,21 @@ class ExcelImportTests(TestCase):
 		df.to_excel(buf, index=False, engine='openpyxl')
 		buf.seek(0)
 		return buf
+
+	def make_row(self, numero, libelle, account, debit=0.0, credit=0.0):
+		return {
+			'date': '2025-01-04',
+			'reference': 'R',
+			'numeroEcriture': numero,
+			'libelle': libelle,
+			'nature': 'N',
+			'account': account,
+			'debit': debit,
+			'credit': credit,
+			'calculatedAmount': max(debit, credit),
+			'percentage': 0,
+			'lineNature': 'x',
+		}
 
 	def test_import_success(self):
 		rows = [
@@ -51,8 +66,36 @@ class ExcelImportTests(TestCase):
 			{'date':'2025-01-02','reference':'R2','numeroEcriture':'E2','libelle':'L1','nature':'N','account':'60','accountName':'A','debit':50,'credit':0,'calculatedAmount':50,'percentage':0,'lineNature':'x'},
 			{'date':'2025-01-02','reference':'R2','numeroEcriture':'E2','libelle':'L1','nature':'N','account':'61','accountName':'B','debit':0,'credit':50,'calculatedAmount':50,'percentage':0,'lineNature':'y'},
 			{'date':'2025-01-03','reference':'R3','numeroEcriture':'E3','libelle':'L2','nature':'N','account':'62','accountName':'C','debit':20,'credit':0,'calculatedAmount':20,'percentage':0,'lineNature':'z'},
+			{'date':'2025-01-03','reference':'R3','numeroEcriture':'E3','libelle':'L2','nature':'N','account':'63','accountName':'D','debit':0,'credit':20,'calculatedAmount':20,'percentage':0,'lineNature':'z'},
 		]
 		buf = self.make_excel_bytes(rows)
 		resp = self.client.post('/api/entries/import-excel/', {'file': buf}, format='multipart')
 		self.assertEqual(resp.status_code, 201)
 		self.assertEqual(resp.data['created'], 2)
+
+	def test_unbalanced_entry_is_skipped(self):
+		rows = [
+			self.make_row('E4', 'Equilibree', '50', debit=100),
+			self.make_row('E4', 'Equilibree', '51', credit=100),
+			self.make_row('E5', 'Desequilibree', '60', debit=50),
+		]
+		buf = self.make_excel_bytes(rows)
+		resp = self.client.post('/api/entries/import-excel/', {'file': buf}, format='multipart')
+		self.assertEqual(resp.status_code, 207)
+		self.assertEqual(resp.data['created'], 1)
+		self.assertEqual(JournalEntry.objects.count(), 1)
+		self.assertIn('non équilibrée', resp.data['warnings'][0])
+
+	def test_unknown_account_skips_entry(self):
+		rows = [
+			self.make_row('E6', 'Valide', '50', debit=100),
+			self.make_row('E6', 'Valide', '51', credit=100),
+			self.make_row('E7', 'Compte inconnu', '99', debit=100),
+			self.make_row('E7', 'Compte inconnu', '50', credit=100),
+		]
+		buf = self.make_excel_bytes(rows)
+		resp = self.client.post('/api/entries/import-excel/', {'file': buf}, format='multipart')
+		self.assertEqual(resp.status_code, 207)
+		self.assertEqual(resp.data['created'], 1)
+		self.assertEqual(JournalEntry.objects.count(), 1)
+		self.assertIn('compte(s) introuvable(s) : 99', resp.data['warnings'][0])

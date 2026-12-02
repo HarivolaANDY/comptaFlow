@@ -32,9 +32,12 @@ py manage.py runserver
 ```bash
 cd Accounting
 npm install
+cp .env.example .env
 npm run dev
 ```
 *Le frontend tourne sur `http://localhost:5173`*
+
+> **`VITE_API_URL`** (définie dans `Accounting/.env`, modèle dans `Accounting/.env.example`) : URL de base de l'API Django. Elle est injectée à la compilation, donc **à définir avant `npm run build` en production**, sinon le front appelle `http://localhost:8000/api`.
 
 ---
 
