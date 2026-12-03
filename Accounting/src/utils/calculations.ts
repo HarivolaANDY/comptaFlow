@@ -1,5 +1,5 @@
 import Papa from 'papaparse';
-import { Account, JournalEntry, BalanceItem, TransactionLine } from '../types/accounting';
+import { Account, JournalEntry, BalanceItem, TransactionLine, type LedgerMovement } from '../types/accounting';
 
 export const calculateVatAmount = (amount: number, vatPercent: number): number => {
   return (amount * vatPercent) / 100;
@@ -51,17 +51,14 @@ export const calculateBalance = (entries: JournalEntry[], accounts: Account[]): 
   accounts.forEach(account => {
     // Les soldes d'ouverture sont portés par l'écriture INITIAL du journal :
     // réinjecter `soldeInitial` ici compterait le montant deux fois.
-    let totalDebit = 0;
-    let totalCredit = 0;
-
     balanceMap.set(account.id, {
       accountId: account.id,
       accountNumber: account.numero,
       accountName: account.intitule,
-      totalDebit,
-      totalCredit,
-      solde: totalDebit - totalCredit,
-      type: (totalDebit - totalCredit) >= 0 ? 'debiteur' : 'crediteur',
+      totalDebit: 0,
+      totalCredit: 0,
+      solde: 0,
+      type: 'debiteur',
     });
     numeroToId.set(String(account.numero), account.id);
   });
@@ -125,16 +122,8 @@ export const calculateAccountBalance = (
   accountId: string,
   entries: JournalEntry[],
   account: Account
-): Array<{
-  date: string;
-  numeroEcriture: string;
-  libelle: string;
-  reference?: string;
-  debit?: number;
-  credit?: number;
-  solde: number;
-}> => {
-  const movements: any[] = [];
+): LedgerMovement[] => {
+  const movements: LedgerMovement[] = [];
   // Le solde d'ouverture est porté par l'écriture INITIAL, pas par `soldeInitial`.
   let currentBalance = 0;
 
@@ -204,7 +193,7 @@ export const formatDate = (date: string): string => {
   return new Intl.DateTimeFormat('fr-FR').format(new Date(date));
 };
 
-export const exportToCSV = (data: any[], filename: string): void => {
+export const exportToCSV = (data: unknown[], filename: string): void => {
   const csv = Papa.unparse(data, { delimiter: ';' });
   // Préfixer avec le BOM UTF-8 (\uFEFF) pour qu'Excel (notamment sous Windows)
   // détecte correctement l'encodage et affiche les accents français correctement.
@@ -220,7 +209,7 @@ export const exportToCSV = (data: any[], filename: string): void => {
   URL.revokeObjectURL(url); // Libère la mémoire
 };
 
-export const exportToJSON = (data: any[], filename: string): void => {
+export const exportToJSON = (data: unknown[], filename: string): void => {
   const json = JSON.stringify(data, null, 2);
   const blob = new Blob([json], { type: 'application/json;charset=utf-8;' });
   const url = URL.createObjectURL(blob);

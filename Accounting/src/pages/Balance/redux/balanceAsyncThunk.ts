@@ -1,9 +1,10 @@
 import { createAsyncThunk } from '@reduxjs/toolkit';
 import { exportToCSV } from '../../../utils/calculations';
+import type { BalanceItem, DateRange } from '../../../types/accounting';
 
 export const exportBalance = createAsyncThunk(
   'balance/export',
-  async ({ balanceData, dateRange }: { balanceData: any[]; dateRange: any }) => {
+  async ({ balanceData, dateRange }: { balanceData: BalanceItem[]; dateRange: DateRange }) => {
     const exportData = balanceData.map(item => ({
       numero_compte: item.accountNumber,
       intitule: item.accountName,

@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
+import axios from 'axios';
 import api from '../api';
 
 interface Message {//Définit Structure d'un message 
@@ -20,7 +21,9 @@ export default function ChatbotButton() {
   const [inputValue, setInputValue] = useState('');
   // ☝️ Ce que l'utilisateur tape dans la zone de texte
   
-  const [sessionId] = useState(`session_${Date.now()}`);
+  // L'identifiant dépend de l'horloge : un initialiseur paresseux le fige au
+  // montage au lieu de le recalculer à chaque rendu.
+  const [sessionId] = useState(() => `session_${Date.now()}`);
   // ☝️ ID unique pour cette conversation
   // Date.now() = numéro unique basé sur l'heure (genre 1715434678901)
   
@@ -82,12 +85,17 @@ export default function ChatbotButton() {
       setMessages(prev => [...prev, botMessage]);
        // ☝️ Ajoute la réponse du bot à la liste
 
-    } catch (error: any) {
+    } catch (error) {
       console.error('❌ Erreur chatbot :', error);
-      
-      const errorMessage: Message = {// creation objet errorMessage 
+
+      // Le détail vient du corps de la réponse Django quand il existe.
+      const detail = axios.isAxiosError(error)
+        ? (error.response?.data as { error?: string } | undefined)?.error
+        : undefined;
+
+      const errorMessage: Message = {// creation objet errorMessage
         type: 'BOT',
-        content: `❌ Erreur : ${error.response?.data?.error || 'Je n\'ai pas pu répondre. Vérifiez que Django tourne.'}`,
+        content: `❌ Erreur : ${detail || 'Je n\'ai pas pu répondre. Vérifiez que Django tourne.'}`,
         // ☝️ Essaie d'afficher l'erreur reçue de Django
         // Si pas d'erreur détaillée, affiche un message par défaut
         timestamp: new Date()

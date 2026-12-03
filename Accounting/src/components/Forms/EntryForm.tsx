@@ -6,7 +6,7 @@ import { Plus, Trash2, AlertCircle } from 'lucide-react';
 import Button from '../UI/Button';
 import Modal from '../UI/Modal';
 import AccountForm from './AccountForm';
-import { Account, JournalEntry, TransactionLine } from '../../types/accounting';
+import { Account, JournalEntry, TransactionLine, type AccountPayload, type EntryPayload } from '../../types/accounting';
 import { validateEntry } from '../../utils/calculations';
 
 const entrySchema = z.object({
@@ -19,30 +19,54 @@ const entrySchema = z.object({
 
 type EntryFormData = z.infer<typeof entrySchema>;
 
+type FormLine = Omit<TransactionLine, 'id'>;
+
+const emptyLine = (): FormLine => ({
+  accountId: '',
+  accountNumber: '',
+  accountName: '',
+  calculatedAmount: 0,
+  percentage: 0
+});
+
+// L'identifiant d'une ligne existante ne doit pas être réutilisé par le
+// formulaire : on le retire champ par champ plutôt que par un cast.
+const withoutId = (line: TransactionLine): FormLine => ({
+  accountId: line.accountId,
+  accountNumber: line.accountNumber,
+  accountName: line.accountName,
+  debit: line.debit,
+  credit: line.credit,
+  calculatedAmount: line.calculatedAmount,
+  percentage: line.percentage,
+  nature: line.nature,
+  allocations: line.allocations
+});
+
 interface EntryFormProps {
   accounts: Account[];
   entry?: JournalEntry;
-  onSubmit: (entry: Omit<JournalEntry, 'id' | 'createdAt' | 'updatedAt'>) => void;
+  onSubmit: (entry: EntryPayload) => void;
   onCancel: () => void;
-  onAccountCreate: (account: Omit<Account, 'id' | 'createdAt' | 'updatedAt'>) => void;
+  onAccountCreate: (account: AccountPayload) => void;
 }
 
 const EntryForm: React.FC<EntryFormProps> = ({ accounts, entry, onSubmit, onCancel, onAccountCreate }) => {
-  const [debitLines, setDebitLines] = useState<Omit<TransactionLine, 'id'>[]>(
-    entry?.lines.filter(line => line.debit).map(line => ({ ...line, id: undefined } as any)) || [
-      { accountId: '', accountNumber: '', accountName: '', calculatedAmount: 0, percentage: 0 }
-    ]
+  const [debitLines, setDebitLines] = useState<FormLine[]>(
+    entry?.lines.filter(line => line.debit).map(withoutId) ?? [emptyLine()]
   );
 
-  const [creditLines, setCreditLines] = useState<Omit<TransactionLine, 'id'>[]>(
-    entry?.lines.filter(line => line.credit).map(line => ({ ...line, id: undefined } as any)) || [
-      { accountId: '', accountNumber: '', accountName: '', calculatedAmount: 0, percentage: 0 }
-    ]
+  const [creditLines, setCreditLines] = useState<FormLine[]>(
+    entry?.lines.filter(line => line.credit).map(withoutId) ?? [emptyLine()]
   );
 
   const [showAccountModal, setShowAccountModal] = useState(false);
   const [currentLineType, setCurrentLineType] = useState<'debit' | 'credit'>('debit');
   const [currentLineIndex, setCurrentLineIndex] = useState<number>(0);
+
+  // Le numéro par défaut dépend de l'horloge : on le tire une fois par
+  // ouverture du formulaire (initialiseur paresseux), pas à chaque rendu.
+  const [defaultNumeroEcriture] = useState(() => `ECR${Date.now().toString().slice(-6)}`);
 
   const {
     register,
@@ -58,7 +82,7 @@ const EntryForm: React.FC<EntryFormProps> = ({ accounts, entry, onSubmit, onCanc
       nature: entry.nature
     } : {
       date: new Date().toISOString().split('T')[0],
-      numeroEcriture: `ECR${Date.now().toString().slice(-6)}`
+      numeroEcriture: defaultNumeroEcriture
     }
   });
 

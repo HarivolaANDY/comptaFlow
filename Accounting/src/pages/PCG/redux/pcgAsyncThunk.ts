@@ -1,8 +1,6 @@
 import { createAsyncThunk } from "@reduxjs/toolkit";
-import { Account } from "../../../types/accounting";
+import { Account, type AccountPayload } from "../../../types/accounting";
 import api, { apiErrorMessage } from "../../../api";
-
-// const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export const fetchAccounts = createAsyncThunk(
   "pcg/fetchAccounts",
@@ -24,7 +22,7 @@ export const fetchAccounts = createAsyncThunk(
         return normalizedAccounts;
       }
       return rejectWithValue("Aucun compte reçu de l'API");
-    } catch (error: any) {
+    } catch (error) {
       return rejectWithValue(
         apiErrorMessage(error, "Impossible de charger le plan comptable depuis l'API")
       );
@@ -34,10 +32,7 @@ export const fetchAccounts = createAsyncThunk(
 
 export const createAccount = createAsyncThunk(
   "pcg/createAccount",
-  async (
-    accountData: Omit<Account, "id" | "createdAt" | "updatedAt">,
-    { rejectWithValue }
-  ) => {
+  async (accountData: AccountPayload, { rejectWithValue }) => {
     try {
       // Send create request to backend
       const response = await api.post<Account>('/accounts/', accountData);
@@ -58,8 +53,7 @@ export const createAccount = createAsyncThunk(
       }
       return rejectWithValue('Aucune réponse du serveur lors de la création du compte');
     } catch (err) {
-      const error = err as any;
-      return rejectWithValue(error?.response?.data?.message || "Erreur lors de la création du compte");
+      return rejectWithValue(apiErrorMessage(err, "Erreur lors de la création du compte"));
     }
   }
 );
@@ -92,8 +86,7 @@ export const updateAccount = createAsyncThunk(
       }
       return rejectWithValue('Aucune réponse du serveur lors de la mise à jour du compte');
     } catch (err) {
-      const error = err as any;
-      return rejectWithValue(error?.response?.data?.message || "Erreur lors de la mise à jour du compte");
+      return rejectWithValue(apiErrorMessage(err, "Erreur lors de la mise à jour du compte"));
     }
   }
 );
@@ -106,8 +99,7 @@ export const deleteAccount = createAsyncThunk(
       await api.delete(`/accounts/${id}/`);
       return id;
     } catch (err) {
-      const error = err as any;
-      return rejectWithValue(error?.response?.data?.message || "Erreur lors de la suppression du compte");
+      return rejectWithValue(apiErrorMessage(err, "Erreur lors de la suppression du compte"));
     }
   }
 );
@@ -119,8 +111,7 @@ export const deleteAccounts = createAsyncThunk(
       await api.delete('/accounts/', { data: options });
       return options;
     } catch (err) {
-      const error = err as any;
-      return rejectWithValue(error?.response?.data?.message || "Erreur lors de la suppression des comptes");
+      return rejectWithValue(apiErrorMessage(err, "Erreur lors de la suppression des comptes"));
     }
   }
 );
@@ -133,8 +124,8 @@ export const importPcgFromPdf = createAsyncThunk(
         headers: { 'Content-Type': 'multipart/form-data' },
       });
       return response.data;
-    } catch (err: any) {
-      return rejectWithValue(err.response?.data?.detail || "Erreur import PDF");
+    } catch (err) {
+      return rejectWithValue(apiErrorMessage(err, "Erreur import PDF"));
     }
   }
 );

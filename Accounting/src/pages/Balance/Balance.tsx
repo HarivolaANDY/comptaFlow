@@ -88,7 +88,7 @@ const Balance: React.FC = () => {
       className: 'text-right font-mono',
       render: (value) => (
         <span className="text-emerald-400">
-          {value > 0 ? formatCurrency(value) : '-'}
+          {typeof value === 'number' && value > 0 ? formatCurrency(value) : '-'}
         </span>
       )
     },
@@ -99,7 +99,7 @@ const Balance: React.FC = () => {
       className: 'text-right font-mono',
       render: (value) => (
         <span className="text-orange-400">
-          {value > 0 ? formatCurrency(value) : '-'}
+          {typeof value === 'number' && value > 0 ? formatCurrency(value) : '-'}
         </span>
       )
     },

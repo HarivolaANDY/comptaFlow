@@ -6,7 +6,6 @@ import {
   TrendingUp, 
   Settings, 
   BarChart3,
-  Menu,
   X
 } from 'lucide-react';
 

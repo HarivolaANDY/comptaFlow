@@ -47,7 +47,7 @@ export default function useForm<T>(schemaValidation: AnyObjectSchema, initial: T
         e.preventDefault();
         const form = e.currentTarget;
 
-        let data: Record<string, string> = {};
+        const data: Record<string, string> = {};
         for (let i = 0; i < form.elements.length; i++) {
             const element = form.elements[i] as HTMLElement;
             if (

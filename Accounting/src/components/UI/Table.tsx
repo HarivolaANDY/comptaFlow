@@ -5,7 +5,7 @@ export interface TableColumn<T> {
   key: keyof T | string;
   label: React.ReactNode;
   sortable?: boolean;
-  render?: (value: any, row: T) => React.ReactNode;
+  render?: (value: T[keyof T], row: T) => React.ReactNode;
   className?: string;
 }
 
@@ -17,9 +17,24 @@ interface TableProps<T> {
   className?: string;
 }
 
-function Table<T extends Record<string, any>>({ 
-  data, 
-  columns, 
+// Accès à une colonne dont la clé n'est pas forcément déclarée sur T.
+function fieldOf<T>(row: T, key: string): T[keyof T] {
+  return row[key as keyof T];
+}
+
+// Même ordre que les comparaisons `<`/`>` d'origine, en restant typé.
+function compareValues(a: unknown, b: unknown): number {
+  if (typeof a === 'number' && typeof b === 'number') return a - b;
+  const left = String(a ?? '');
+  const right = String(b ?? '');
+  if (left < right) return -1;
+  if (left > right) return 1;
+  return 0;
+}
+
+function Table<T extends object>({
+  data,
+  columns,
   searchPlaceholder = 'Rechercher...',
   itemsPerPage = 10,
   className = ''
@@ -32,9 +47,10 @@ function Table<T extends Record<string, any>>({
   const [currentPage, setCurrentPage] = useState(1);
 
   const filteredData = useMemo(() => {
+    const term = searchTerm.toLowerCase();
     return data.filter(row =>
-      Object.values(row).some(value =>
-        String(value).toLowerCase().includes(searchTerm.toLowerCase())
+      Object.values(row as Record<string, unknown>).some(value =>
+        String(value).toLowerCase().includes(term)
       )
     );
   }, [data, searchTerm]);
@@ -42,18 +58,10 @@ function Table<T extends Record<string, any>>({
   const sortedData = useMemo(() => {
     if (!sortConfig) return filteredData;
 
-    return [...filteredData].sort((a, b) => {
-      const aValue = a[sortConfig.key];
-      const bValue = b[sortConfig.key];
-
-      if (aValue < bValue) {
-        return sortConfig.direction === 'asc' ? -1 : 1;
-      }
-      if (aValue > bValue) {
-        return sortConfig.direction === 'asc' ? 1 : -1;
-      }
-      return 0;
-    });
+    const factor = sortConfig.direction === 'asc' ? 1 : -1;
+    return [...filteredData].sort(
+      (a, b) => factor * compareValues(fieldOf(a, sortConfig.key), fieldOf(b, sortConfig.key))
+    );
   }, [filteredData, sortConfig]);
 
   const paginatedData = useMemo(() => {
@@ -99,17 +107,17 @@ function Table<T extends Record<string, any>>({
               {columns.map((column) => {
                 const isRightAligned = column.className?.includes('text-right');
                 const isCenterAligned = column.className?.includes('text-center');
-                const alignmentClass = isRightAligned 
-                  ? 'justify-end' 
-                  : isCenterAligned 
-                    ? 'justify-center' 
+                const alignmentClass = isRightAligned
+                  ? 'justify-end'
+                  : isCenterAligned
+                    ? 'justify-center'
                     : 'justify-start';
-                const alignmentTextClass = isRightAligned 
-                  ? 'text-right' 
-                  : isCenterAligned 
-                    ? 'text-center' 
+                const alignmentTextClass = isRightAligned
+                  ? 'text-right'
+                  : isCenterAligned
+                    ? 'text-center'
                     : 'text-left';
-                
+
                 return (
                   <th
                     key={String(column.key)}
@@ -166,7 +174,7 @@ function Table<T extends Record<string, any>>({
             {Math.min(currentPage * itemsPerPage, sortedData.length)} sur{' '}
             {sortedData.length} résultats
           </div>
-          
+
           <div className="flex items-center space-x-2">
             <button
               onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
@@ -175,11 +183,11 @@ function Table<T extends Record<string, any>>({
             >
               Précédent
             </button>
-            
+
             <span className="px-3 py-1 text-sm text-gray-300">
               Page {currentPage} sur {totalPages}
             </span>
-            
+
             <button
               onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
               disabled={currentPage === totalPages}

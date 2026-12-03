@@ -5,7 +5,7 @@ import Modal from '../../components/UI/Modal';
 import Button from '../../components/UI/Button';
 import AccountForm from '../../components/Forms/AccountForm';
 import ErrorBanner from '../../components/UI/ErrorBanner';
-import { Account } from '../../types/accounting';
+import { Account, type AccountPayload } from '../../types/accounting';
 import { useAppDispatch, useAppSelector } from '../../hooks/redux';
 import { setShowModal, setEditingAccount } from './redux/pcgSlice';
 import { fetchAccounts, createAccount, updateAccount, deleteAccount, deleteAccounts, importPcgFromPdf } from './redux/pcgAsyncThunk';
@@ -101,7 +101,11 @@ const PCG: React.FC = () => {
       key: 'soldeInitial', 
       label: 'Solde Initial', 
       sortable: true,
-      render: (value) => <span className="text-gray-200">{formatCurrency(value)}</span>,
+      render: (value) => (
+        <span className="text-gray-200">
+          {typeof value === 'number' ? formatCurrency(value) : '-'}
+        </span>
+      ),
       className: 'text-right font-mono'
     },
     {
@@ -170,7 +174,7 @@ const PCG: React.FC = () => {
     }
   };
 
-  const handleSubmit = (formData: any) => {
+  const handleSubmit = (formData: AccountPayload) => {
     if (editingAccount) {
       dispatch(updateAccount({ id: editingAccount.id, data: formData }))
         .unwrap()
@@ -210,8 +214,8 @@ const PCG: React.FC = () => {
         await dispatch(importPcgFromPdf(formData)).unwrap();
         dispatch(fetchAccounts());
         alert('Plan comptable importé avec succès !');
-      } catch (err: any) {
-        alert("Erreur lors de l'import PDF : " + err);
+      } catch (err) {
+        alert("Erreur lors de l'import PDF : " + String(err));
       } finally {
         setIsImporting(false);
       }

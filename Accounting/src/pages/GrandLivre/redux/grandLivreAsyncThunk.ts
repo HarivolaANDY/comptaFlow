@@ -1,9 +1,10 @@
 import { createAsyncThunk } from '@reduxjs/toolkit';
 import { exportToCSV } from '../../../utils/calculations';
+import type { LedgerMovement } from '../../../types/accounting';
 
 export const exportGrandLivre = createAsyncThunk(
   'grandLivre/export',
-  async ({ movements, filename }: { movements: any[]; filename: string }) => {
+  async ({ movements, filename }: { movements: LedgerMovement[]; filename: string }) => {
     const exportData = movements.map(movement => ({
       date: new Date(movement.date).toLocaleDateString('fr-FR'),
       numero_ecriture: movement.numeroEcriture,

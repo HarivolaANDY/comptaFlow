@@ -21,6 +21,7 @@ import { fetchEntries } from '../Journal/redux/journalAsyncThunk';
 import { fetchAccounts } from '../PCG/redux/pcgAsyncThunk';
 import { calculateAccountBalance, formatCurrency, formatDate } from '../../utils/calculations';
 import { selectDataError } from '../../store';
+import type { Account, LedgerMovement } from '../../types/accounting';
 
 const GrandLivre: React.FC = () => {
   const dispatch = useAppDispatch();
@@ -40,6 +41,12 @@ const GrandLivre: React.FC = () => {
   const handleRefresh = () => {
     dispatch(fetchEntries());
     dispatch(fetchAccounts());
+  };
+
+  // Changer de compte repart de la première page, comme le ferait un filtre.
+  const selectAccount = (accountId: string) => {
+    dispatch(setSelectedAccountId(accountId));
+    setCurrentPage(1);
   };
 
   const filteredAccounts = useMemo(() => {
@@ -63,7 +70,7 @@ const GrandLivre: React.FC = () => {
   }, [entries, dateRange]);
 
   const globalMovements = useMemo(() => {
-    const movements: any[] = [];
+    const movements: LedgerMovement[] = [];
     const accountBalances = new Map<string, number>();
 
     accounts.forEach(account => {
@@ -107,12 +114,6 @@ const GrandLivre: React.FC = () => {
     const movements = selectedAccountId === 'all' ? globalMovements : accountMovements;
     return [...movements].reverse();
   }, [selectedAccountId, globalMovements, accountMovements]);
-
-  // Reset to page 1 when filter, account, or movements count changes
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [selectedAccountId, dateRange, sortedMovements.length]);
-
   const totalPages = Math.max(1, Math.ceil(sortedMovements.length / ITEMS_PER_PAGE));
   const activePage = Math.min(currentPage, totalPages);
 
@@ -132,15 +133,13 @@ const GrandLivre: React.FC = () => {
   };
 
   const accountsByClass = useMemo(() => {
-    const grouped: { [key: number]: any[] } = {};
+    const grouped: Record<number, Account[]> = {};
     filteredAccounts.forEach(account => {
       if (!grouped[account.classe]) grouped[account.classe] = [];
       grouped[account.classe].push(account);
     });
     return grouped;
   }, [filteredAccounts]);
-
-  const classNames = { 1: 'Capitaux', 2: 'Immobilisations', 3: 'Stocks', 4: 'Tiers', 5: 'Financiers', 6: 'Charges', 7: 'Produits', 8: 'Spéciaux' };
 
   if (error) {
     return <ErrorBanner message={error} onRetry={handleRefresh} />;
@@ -181,7 +180,14 @@ const GrandLivre: React.FC = () => {
 
     {showFilters && (
       <div className="card p-6">
-      <DateRangePicker value={dateRange} onChange={(range) => dispatch(setDateRange(range))} label="Période" />
+      <DateRangePicker
+        value={dateRange}
+        onChange={(range) => {
+          dispatch(setDateRange(range));
+          setCurrentPage(1);
+        }}
+        label="Période"
+      />
       </div>
     )}
 
@@ -194,14 +200,14 @@ const GrandLivre: React.FC = () => {
     <input type="text" placeholder="Rechercher..." value={searchTerm} onChange={(e) => dispatch(setSearchTerm(e.target.value))} className="pl-9 w-full input-field border" />
     </div>
     <div className="max-h-96 overflow-y-auto space-y-4">
-    <button onClick={() => dispatch(setSelectedAccountId('all'))} className={`w-full text-left p-3 rounded-lg ${selectedAccountId === 'all' ? 'bg-amber-500 bg-opacity-20 border-amber-500 border' : 'bg-gray-700'}`}>
+    <button onClick={() => selectAccount('all')} className={`w-full text-left p-3 rounded-lg ${selectedAccountId === 'all' ? 'bg-amber-500 bg-opacity-20 border-amber-500 border' : 'bg-gray-700'}`}>
     <div className="flex items-center"><BookOpen size={16} className="mr-2 text-amber-400" /><b>Grand Livre Global</b></div>
     </button>
     {Object.entries(accountsByClass).sort(([a], [b]) => parseInt(a) - parseInt(b)).map(([classe, classAccounts]) => (
       <div key={classe} className="space-y-1">
       <h4 className="text-xs font-semibold text-gray-400 uppercase p-1">Classe {classe}</h4>
       {classAccounts.map(acc => (
-        <button key={acc.id} onClick={() => dispatch(setSelectedAccountId(acc.id))} className={`w-full text-left p-2 rounded text-sm ${selectedAccountId === acc.id ? 'bg-amber-500/20 border-amber-500 border' : 'hover:bg-gray-600'}`}>
+        <button key={acc.id} onClick={() => selectAccount(acc.id)} className={`w-full text-left p-2 rounded text-sm ${selectedAccountId === acc.id ? 'bg-amber-500/20 border-amber-500 border' : 'hover:bg-gray-600'}`}>
         <span className="text-amber-400 font-mono">{acc.numero}</span> - {acc.intitule}
         </button>
       ))}

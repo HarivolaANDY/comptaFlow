@@ -9,6 +9,8 @@ import ErrorBanner from '../../components/UI/ErrorBanner';
 import EntryForm from '../../components/Forms/EntryForm';
 import { useAppDispatch, useAppSelector } from '../../hooks/redux';
 import api from '../../api';
+import axios from 'axios';
+import { AccountPayload, EntryPayload, JournalEntry } from '../../types/accounting';
 import {
   setShowModal,
   setShowFilters,
@@ -28,6 +30,26 @@ import {
 import { fetchAccounts, createAccount } from '../PCG/redux/pcgAsyncThunk';
 import { formatCurrency, formatDate } from '../../utils/calculations';
 import { selectDataError } from '../../store';
+
+// Message d'échec d'import : la cause utile d'abord, le détail technique axios en dernier.
+const IMPORT_FAILED = "Erreur lors de l'importation";
+const importFailureMessage = (error: unknown): string => {
+  if (!axios.isAxiosError(error)) {
+    const message = error instanceof Error && error.message;
+    return `${IMPORT_FAILED} : ${message || 'erreur inconnue'}`;
+  }
+  const data = error.response?.data;
+  const body = (data && typeof data === 'object' ? data : {}) as {
+    warnings?: string[];
+    detail?: string;
+    message?: string;
+  };
+  const detail = body.detail || body.message || error.message;
+  const warnings = body.warnings?.join('\n');
+  return warnings
+    ? `Avertissements :\n${warnings}\n\nDétail technique : ${detail}`
+    : `${IMPORT_FAILED} : ${detail}`;
+};
 
 const Journal: React.FC = () => {
   const dispatch = useAppDispatch();
@@ -54,10 +76,6 @@ const Journal: React.FC = () => {
   const [currentPage, setCurrentPage] = React.useState(1);
   const ITEMS_PER_PAGE = 5;
 
-  React.useEffect(() => {
-    setCurrentPage(1);
-  }, [filteredEntries.length]);
-
   const totalPages = Math.max(1, Math.ceil(filteredEntries.length / ITEMS_PER_PAGE));
   const activePage = Math.min(currentPage, totalPages);
 
@@ -67,7 +85,7 @@ const Journal: React.FC = () => {
   }, [filteredEntries, activePage]);
 
   const groupedEntries = React.useMemo(() => {
-    const groups: { date: string; entries: any[] }[] = [];
+    const groups: { date: string; entries: JournalEntry[] }[] = [];
     paginatedEntries.forEach(entry => {
       const existingGroup = groups.find(g => g.date === entry.date);
       if (existingGroup) {
@@ -84,12 +102,12 @@ const Journal: React.FC = () => {
     dispatch(setShowModal(true));
   };
 
-  const handleEdit = (entry: any) => {
+  const handleEdit = (entry: JournalEntry) => {
     dispatch(setEditingEntry(entry));
     dispatch(setShowModal(true));
   };
 
-  const handleSubmit = (formData: any) => {
+  const handleSubmit = (formData: EntryPayload) => {
     if (editingEntry) {
       dispatch(updateEntry({ id: editingEntry.id, data: formData }));
     } else {
@@ -99,7 +117,7 @@ const Journal: React.FC = () => {
     dispatch(setEditingEntry(null));
   };
 
-  const handleAccountCreate = (accountData: any) => {
+  const handleAccountCreate = (accountData: AccountPayload) => {
     dispatch(createAccount(accountData));
   };
 
@@ -154,18 +172,9 @@ const Journal: React.FC = () => {
           dispatch(addImportedEntries(normalized));
         }
 
-      } catch (err: any) {
+      } catch (err) {
         console.error("Import error:", err);
-        let errorMsg = "Erreur inconnue.";
-        if (err.response?.data) {
-          const responseData = err.response.data;
-          const warnings = responseData.warnings?.join('\n');
-          const detail = responseData.detail || responseData.message || err.message;
-          errorMsg = warnings ? `${detail}\n\nAvertissements :\n${warnings}` : detail;
-        } else {
-          errorMsg = err.message || err;
-        }
-        alert(`Erreur lors de l'importation : ${errorMsg}`);
+        alert(importFailureMessage(err));
       }
     };
 
@@ -174,7 +183,7 @@ const Journal: React.FC = () => {
   };
 
   // Import depuis un scan PDF/image via IA
-  const handleScanConfirm = async (csvLines: any[]) => {
+  const handleScanConfirm = async (csvLines: unknown[]) => {
     try {
       const res = await api.post('/entries/import-json/', csvLines);
       const data = res.data;
@@ -191,18 +200,9 @@ const Journal: React.FC = () => {
         const normalized = data.entries.map(normalizeApiEntry);
         dispatch(addImportedEntries(normalized));
       }
-    } catch (err: any) {
+    } catch (err) {
       console.error("Erreur import scan:", err);
-      let errorMsg = "Erreur inconnue.";
-      if (err.response?.data) {
-        const responseData = err.response.data;
-        const warnings = responseData.warnings?.join('\n');
-        const detail = responseData.detail || responseData.message || err.message;
-        errorMsg = warnings ? `${detail}\n\nAvertissements :\n${warnings}` : detail;
-      } else {
-        errorMsg = err.message || err;
-      }
-      alert(`Erreur lors de l'importation : ${errorMsg}`);
+      alert(importFailureMessage(err));
     }
   };
 
@@ -276,7 +276,10 @@ const Journal: React.FC = () => {
         <div className="card p-6">
           <DateRangePicker
             value={dateRange}
-            onChange={(range) => dispatch(setDateRange(range))}
+            onChange={(range) => {
+              dispatch(setDateRange(range));
+              setCurrentPage(1);
+            }}
             label="Filtrer par période"
           />
         </div>
@@ -316,7 +319,7 @@ const Journal: React.FC = () => {
                 </thead>
                 {dateEntries.map(entry => (
                   <tbody key={entry.id} className="group border-b border-gray-700 last:border-b-0">
-                    {entry.lines.map((line: any, lineIndex: number) => (
+                    {entry.lines.map((line, lineIndex) => (
                       <tr key={`${entry.id}-${lineIndex}`} className="bg-gray-800 group-hover:bg-gray-700/30 transition-colors">
                         {lineIndex === 0 && (
                           <>

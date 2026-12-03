@@ -3,12 +3,16 @@ export interface Account {
   numero: string;
   intitule: string;
   classe: number;
-  type: 'Actif' | 'Passif' | 'Charge' | 'Produit' | 'TVA' | 'Autre';
+  // « Actif/Passif » existe aussi dans le modèle Django et dans le formulaire.
+  type: 'Actif' | 'Passif' | 'Charge' | 'Produit' | 'TVA' | 'Autre' | 'Actif/Passif';
   nature?: string;
   soldeInitial: number;
   createdAt: string;
   updatedAt: string;
 }
+
+// Compte tel qu'envoyé à l'API : l'identifiant et les horodatages viennent du backend.
+export type AccountPayload = Omit<Account, 'id' | 'createdAt' | 'updatedAt'>;
 
 export interface TransactionLine {
   id: string;
@@ -70,4 +74,33 @@ export interface FilterOptions {
   accountTypes?: Account['type'][];
   searchTerm?: string;
   showZeroBalance?: boolean;
+}
+
+// Ligne d'écriture telle qu'envoyée à l'API Django : `account` porte
+// l'identifiant du compte (clé étrangère côté backend).
+export interface EntryLinePayload {
+  account: string;
+  debit: number | null;
+  credit: number | null;
+  calculatedAmount: number;
+  percentage: number;
+  nature: string | null;
+}
+
+export type EntryPayload = Omit<JournalEntry, 'id' | 'createdAt' | 'updatedAt' | 'lines'> & {
+  lines: EntryLinePayload[];
+};
+
+// Ligne du grand livre : `accountNumber`/`accountName` ne sont renseignés que
+// pour la vue globale ; le détail par compte les déduit de l'en-tête.
+export interface LedgerMovement {
+  date: string;
+  numeroEcriture: string;
+  libelle: string;
+  reference?: string;
+  accountNumber?: string;
+  accountName?: string;
+  debit?: number;
+  credit?: number;
+  solde: number;
 }

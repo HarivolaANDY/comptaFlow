@@ -45,13 +45,21 @@ api.interceptors.response.use(
 
 // Message lisible pour un échec d'appel API : détail DRF, message du serveur,
 // ou serveur injoignable quand la requête n'a pas abouti.
-export const apiErrorMessage = (error: any, fallback: string): string => {
-  const data = error?.response?.data;
-  const message = (typeof data === 'string' ? data : '') || data?.message || data?.detail;
+export const apiErrorMessage = (error: unknown, fallback: string): string => {
+  if (!axios.isAxiosError(error)) {
+    return error instanceof Error && error.message ? error.message : fallback;
+  }
+
+  const data = error.response?.data;
+  const body =
+    typeof data === 'object' && data !== null
+      ? (data as { message?: string; detail?: string })
+      : undefined;
+  const message = (typeof data === 'string' ? data : '') || body?.message || body?.detail;
   if (message) return message;
 
-  if (!error?.response) return `${fallback} (serveur injoignable)`;
-  return error?.message || fallback;
+  if (!error.response) return `${fallback} (serveur injoignable)`;
+  return error.message || fallback;
 };
 
 export default api;

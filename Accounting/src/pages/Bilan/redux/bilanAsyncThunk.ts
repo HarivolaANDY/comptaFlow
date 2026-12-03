@@ -12,34 +12,37 @@ type BilanItem = {
   totalDebit?: number;
   totalCredit?: number;
   solde?: number;
-  [k: string]: any;
+};
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null;
+
+// Acceptable shapes:
+//  - { source: 'balance', items: [...] }
+//  - an array of objects where each object contains either the fields
+//      (numero_compte, intitule, total_debit, total_credit, solde)
+//    or
+//      (accountNumber, accountName, totalDebit, totalCredit, solde)
+const pickItems = (data: unknown): BilanItem[] => {
+  if (isRecord(data) && data.source === 'balance' && Array.isArray(data.items)) {
+    return data.items as BilanItem[];
+  }
+  if (Array.isArray(data)) {
+    return data as BilanItem[];
+  }
+  if (isRecord(data) && Array.isArray(data.data)) {
+    // defensive: some callers may wrap payload
+    return data.data as BilanItem[];
+  }
+  throw new Error('Source invalide : les données fournies ne proviennent pas d\'une balance comptable');
 };
 
 export const exportBilan = createAsyncThunk(
   'bilan/export',
-  async ({ type, data }: { type: 'bilan' | 'resultat'; data: any }) => {
-    // Only accept data that is explicitly from the balance or that matches the balance shape
-    // Acceptable shapes:
-    //  - { source: 'balance', items: [...] }
-    //  - an array of objects where each object contains either the fields
-    //      (numero_compte, intitule, total_debit, total_credit, solde)
-    //    or
-    //      (accountNumber, accountName, totalDebit, totalCredit, solde)
+  async ({ type, data }: { type: 'bilan' | 'resultat'; data: unknown }) => {
+    const items = pickItems(data);
 
-    let items: BilanItem[] = [];
-
-    if (data && data.source === 'balance' && Array.isArray(data.items)) {
-      items = data.items;
-    } else if (Array.isArray(data)) {
-      items = data;
-    } else if (data && Array.isArray(data.data)) {
-      // defensive: some callers may wrap payload
-      items = data.data;
-    } else {
-      throw new Error('Source invalide : les données fournies ne proviennent pas d\'une balance comptable');
-    }
-
-    if (!Array.isArray(items) || items.length === 0) {
+    if (items.length === 0) {
       throw new Error('Données de la balance vides ou mal formées');
     }
 
