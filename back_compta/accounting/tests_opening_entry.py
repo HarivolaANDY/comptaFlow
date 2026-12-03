@@ -15,7 +15,9 @@ class OpeningEntryTests(TestCase):
 
 	def setUp(self):
 		self.client = APIClient()
-		self.user = User.objects.create_user(email='o@example.com', password='pass', role='comptable')
+		# La mise à jour d'un compte passe par PUT, réservé aux admin-comptable
+		# (accounting/permissions.py) ; c'est ce rôle qu'exercent ces tests.
+		self.user = User.objects.create_user(email='o@example.com', password='pass', role='admin-comptable')
 		self.client.force_authenticate(self.user)
 
 	def create_account(self, numero='512', solde='5000.00'):

@@ -1,11 +1,21 @@
 import React from 'react';
-import { Menu, Search, Download } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { Menu, Search, LogOut } from 'lucide-react';
+import { useAuth } from '../../auth/useAuth';
 
 interface HeaderProps {
   onSidebarToggle: () => void;
 }
 
 const Header: React.FC<HeaderProps> = ({ onSidebarToggle }) => {
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+
+  const handleLogout = async () => {
+    await logout();
+    navigate('/login', { replace: true });
+  };
+
   return (
     <header className="bg-gray-800 shadow-lg border-b h-[70px] flex items-center  border-gray-700">
       <div className="flex items-center justify-between w-full px-4">
@@ -25,6 +35,16 @@ const Header: React.FC<HeaderProps> = ({ onSidebarToggle }) => {
         </div>
 
         <div className="flex items-center space-x-4">
+          {user && (
+            <span className="hidden sm:inline text-sm text-gray-300">{user.email}</span>
+          )}
+          <button
+            onClick={handleLogout}
+            className="flex items-center text-sm text-gray-300 hover:text-amber-400 transition-colors"
+          >
+            <LogOut size={16} className="mr-2" />
+            <span className="hidden sm:inline">Déconnexion</span>
+          </button>
           <div className="relative hidden md:block">
             <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={16} />
             {/* <input

@@ -27,7 +27,9 @@ def _amounts(solde):
 
 def _is_in_sync(account, entry):
 	"""L'écriture porte-t-elle exactement le solde déclaré et sa contrepartie ?"""
-	backing_account = Account.objects.filter(numero=BACKING_ACCOUNT_NUMBER).first()
+	backing_account = Account.objects.filter(
+		numero=BACKING_ACCOUNT_NUMBER, owner=account.owner
+	).first()
 	if backing_account is None:
 		return False
 
@@ -46,7 +48,9 @@ def _is_in_sync(account, entry):
 
 def opening_entry_status(account):
 	"""'unchanged', 'created', 'updated' ou 'deleted' selon l'écart constaté."""
-	entries = list(JournalEntry.objects.filter(numeroEcriture=opening_entry_numero(account)))
+	entries = list(JournalEntry.objects.filter(
+		numeroEcriture=opening_entry_numero(account), owner=account.owner
+	))
 
 	if account.soldeInitial == 0:
 		return 'deleted' if entries else 'unchanged'
@@ -70,12 +74,13 @@ def sync_opening_entry(account):
 	numero = opening_entry_numero(account)
 
 	with transaction.atomic():
-		JournalEntry.objects.filter(numeroEcriture=numero).delete()
+		JournalEntry.objects.filter(numeroEcriture=numero, owner=account.owner).delete()
 
 		if account.soldeInitial == 0:
 			return status
 
 		backing_account, _ = Account.objects.get_or_create(
+			owner=account.owner,
 			numero=BACKING_ACCOUNT_NUMBER,
 			defaults={
 				'intitule': 'Bilan initial',

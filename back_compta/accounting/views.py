@@ -1,4 +1,4 @@
-from rest_framework.decorators import api_view
+from rest_framework.decorators import api_view, permission_classes
 from rest_framework.response import Response
 from rest_framework import status
 from django.shortcuts import get_object_or_404
@@ -10,6 +10,7 @@ import pdfplumber
 
 from users.models import User
 
+from .permissions import IsAdminComptableOrReadCreateOnly
 from .utils import parse_data
 from .utils_excel import read_excel_file
 from .models import Account, JournalEntry, TransactionLine
@@ -23,14 +24,26 @@ from .serializers import (
 )
 
 
+# Règles communes aux vues comptables : lecture et création pour tout
+# utilisateur authentifié, modification et suppression réservées à
+# « admin-comptable » (voir accounting/permissions.py).
+AUTHENTICATED_ROLES = [IsAdminComptableOrReadCreateOnly]
+
+
 # =========================
-# ACCOUNTS (ALLOW ANY)
+# ACCOUNTS (authentifié, périmètre owner)
 # =========================
 @api_view(['GET', 'POST', 'PUT', 'DELETE'])
+@permission_classes(AUTHENTICATED_ROLES)
 def account_list(request, pk=None):
+    """Comptes du seul utilisateur connecté.
+
+    Le filtre par `owner` borne aussi les accès par identifiant : le compte d'un
+    autre utilisateur répond 404 et non 403, pour ne pas révéler son existence.
+    """
 
     if request.method == 'GET':
-        accounts = Account.objects.all()
+        accounts = Account.objects.filter(owner=request.user)
         serializer = AccountSerializer(accounts, many=True)
         return Response(serializer.data)
 
@@ -40,7 +53,7 @@ def account_list(request, pk=None):
 
         serializer = AccountSerializer(data=data, many=many)
         if serializer.is_valid():
-            accounts = serializer.save(owner=None)  # pas d'user en mode debug
+            accounts = serializer.save(owner=request.user)
 
             # Aligner les écritures d'ouverture sur les soldes initiaux déclarés
             for account in (accounts if many else [accounts]):
@@ -54,7 +67,7 @@ def account_list(request, pk=None):
         if not pk:
             return Response({"detail": "PK required"}, status=status.HTTP_400_BAD_REQUEST)
 
-        account = get_object_or_404(Account, pk=pk)
+        account = get_object_or_404(Account, pk=pk, owner=request.user)
 
         serializer = AccountSerializer(account, data=request.data, partial=True)
         if serializer.is_valid():
@@ -68,19 +81,21 @@ def account_list(request, pk=None):
         if not pk:
             return Response({"detail": "PK required"}, status=status.HTTP_400_BAD_REQUEST)
 
-        account = get_object_or_404(Account, pk=pk)
+        account = get_object_or_404(Account, pk=pk, owner=request.user)
         account.delete()
         return Response({"detail": "deleted"}, status=status.HTTP_204_NO_CONTENT)
 
 
 # =========================
-# ENTRIES (ALLOW ANY)
+# ENTRIES (authentifié, périmètre owner)
 # =========================
 @api_view(['GET', 'POST', 'PUT', 'DELETE'])
+@permission_classes(AUTHENTICATED_ROLES)
 def entry_list(request, pk=None):
+    """Écritures du seul utilisateur connecté (création : l'owner vient du jeton)."""
 
     if request.method == 'GET':
-        entries = JournalEntry.objects.all().prefetch_related('lines')
+        entries = JournalEntry.objects.filter(owner=request.user).prefetch_related('lines')
         serializer = JournalEntrySerializer(entries, many=True)
         return Response(serializer.data)
 
@@ -97,7 +112,7 @@ def entry_list(request, pk=None):
         if not pk:
             return Response({"detail": "PK required"}, status=status.HTTP_400_BAD_REQUEST)
 
-        entry = get_object_or_404(JournalEntry, pk=pk)
+        entry = get_object_or_404(JournalEntry, pk=pk, owner=request.user)
 
         serializer = JournalEntrySerializer(entry, data=request.data, context={'request': request})
 
@@ -111,7 +126,7 @@ def entry_list(request, pk=None):
         if not pk:
             return Response({"detail": "PK required"}, status=status.HTTP_400_BAD_REQUEST)
 
-        entry = get_object_or_404(JournalEntry, pk=pk)
+        entry = get_object_or_404(JournalEntry, pk=pk, owner=request.user)
         entry.delete()
 
         return Response({"detail": "deleted"})
@@ -121,6 +136,7 @@ def entry_list(request, pk=None):
 # IMPORT PCG
 # =========================
 @api_view(['POST'])
+@permission_classes(AUTHENTICATED_ROLES)
 def import_pcg(request):
 
     # --- Branche PDF ---
@@ -133,7 +149,7 @@ def import_pcg(request):
 
         to_create = [
             Account(
-                owner=None,
+                owner=request.user,
                 numero=item['numero'],
                 intitule=item['intitule'],
                 classe=item['classe'],
@@ -165,7 +181,7 @@ def import_pcg(request):
             if not numero:
                 continue
             account = Account.objects.create(
-                owner=None,
+                owner=request.user,
                 numero=numero,
                 intitule=item.get('intitule', ''),
                 classe=item.get('classe') or 0,
@@ -237,6 +253,7 @@ def _parse_pcg_pdf(file_obj) -> list[dict]:
 # IMPORT EXCEL
 # =========================
 @api_view(['POST'])
+@permission_classes(AUTHENTICATED_ROLES)
 def import_entries_excel(request):
 
     upload = request.FILES.get('file')
@@ -303,6 +320,7 @@ def parse_date_robust(date_str):
 # IMPORT JSON ÉCRITURES (UTILISÉ AUSSI POUR LE CSV PARSÉ EN FRONTEND)
 # =========================
 @api_view(['POST'])
+@permission_classes(AUTHENTICATED_ROLES)
 def import_entries_json(request):
     """
     Importe des écritures depuis un JSON à plat (une ligne par compte).
@@ -362,7 +380,7 @@ def import_entries_json(request):
             resolved_accounts = {}
             for line in lines:
                 account_number = str(line.get('compte', '')).strip()
-                account = Account.objects.filter(numero=account_number).first()
+                account = Account.objects.filter(numero=account_number, owner=request.user).first()
                 if account is None:
                     missing_accounts.append(account_number)
                 else:
@@ -383,7 +401,7 @@ def import_entries_json(request):
                 libelle=libelle,
                 reference=reference,
                 nature=lines[0].get('nature') or 'Import',
-                owner=None,
+                owner=request.user,
             )
 
             # --- Créer les lignes de transaction ---
@@ -428,6 +446,7 @@ def import_entries_json(request):
 # BULK IMPORT
 # =========================
 @api_view(['POST'])
+@permission_classes(AUTHENTICATED_ROLES)
 def import_entries_bulk(request):
 
     serializer = BulkImportSerializer(

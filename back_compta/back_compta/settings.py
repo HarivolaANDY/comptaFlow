@@ -168,17 +168,23 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 # Use a custom user model
 AUTH_USER_MODEL = 'users.User'
 
-# Django REST Framework configuration to use JWT authentication by default
+# Django REST Framework : l'API comptable est fermée par défaut.
+#
+# Authentification : le jeton d'accès est accepté en cookie HttpOnly (déploiement
+# same-site, celui que pose LoginView) ou en en-tête « Authorization: Bearer »
+# (client tiers, ou front servi sur une autre origine en développement).
+#
+# Permissions : IsAuthenticated est le défaut ; les vues comptables ajoutent les
+# règles de rôle de accounting/permissions.py. Une vue qui veut être publique
+# (login, register, chatbot) doit déclarer AllowAny explicitement.
 REST_FRAMEWORK = {
-    # 'DEFAULT_AUTHENTICATION_CLASSES': (
-    #     # Try cookie-based authentication first (reads 'access' cookie)
-    #     'users.authentication.CookieJWTAuthentication',
-    #     # Fallback to header based auth (Authorization: Bearer <token>)
-    #     'rest_framework_simplejwt.authentication.JWTAuthentication',
-    # ),
-    # 'DEFAULT_PERMISSION_CLASSES': (
-    #     'rest_framework.permissions.AllowAny',
-    # ),
+    'DEFAULT_AUTHENTICATION_CLASSES': (
+        'users.authentication.CookieJWTAuthentication',
+        'rest_framework_simplejwt.authentication.JWTAuthentication',
+    ),
+    'DEFAULT_PERMISSION_CLASSES': (
+        'rest_framework.permissions.IsAuthenticated',
+    ),
 }
 
 # Simple JWT configuration (use SECRET_KEY by default; in prod set via env var)

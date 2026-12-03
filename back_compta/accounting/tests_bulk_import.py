@@ -38,7 +38,7 @@ class BulkImportTests(TestCase):
 
     def test_duplicate(self):
         # create existing entry
-        je = JournalEntry.objects.create(date='2025-02-01', libelle='L', reference='R', numeroEcriture='E_DUP')
+        je = JournalEntry.objects.create(date='2025-02-01', libelle='L', reference='R', numeroEcriture='E_DUP', owner=self.user)
         payload = {
             'entries': [
                 {'date':'2025-02-01','reference':'R2','numeroEcriture':'E_DUP','libelle':'L2','nature':'N','lines':[{'accountNumber':'411000','debit':10,'credit':0}]}

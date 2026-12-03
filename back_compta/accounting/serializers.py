@@ -6,10 +6,14 @@ from .services.journalEntryServices import create_journal_entry, update_journal_
 from .utils import check_balance
 
 
-def resolve_account(acct_num):
-    """Retourne le compte du numéro indiqué, ou None s'il n'existe pas."""
+def resolve_account(acct_num, owner=None):
+    """Compte du numéro indiqué appartenant à `owner`, ou None s'il n'existe pas.
+
+    Le périmètre par propriétaire est la règle par défaut : un import ne peut pas
+    rattacher une ligne au compte d'un autre utilisateur en devinant son numéro.
+    """
     numero = str(acct_num or '').strip()
-    return Account.objects.filter(numero=numero).first() if numero else None
+    return Account.objects.filter(numero=numero, owner=owner).first() if numero else None
 
 
 class DuplicateJournalEntryError(serializers.ValidationError):
@@ -129,7 +133,7 @@ class ExcelImportSerializer(serializers.Serializer):
                 continue
 
             # Même règle que l'import JSON : un compte inconnu fait ignorer l'écriture
-            resolved_lines = [(item, resolve_account(item.get('account'))) for item in group_lines]
+            resolved_lines = [(item, resolve_account(item.get('account'), user)) for item in group_lines]
             missing = sorted({
                 str(item.get('account') or '').strip()
                 for item, account in resolved_lines
@@ -228,7 +232,7 @@ class BulkImportSerializer(serializers.Serializer):
             numero = entry.get('numeroEcriture')
             date = entry.get('date')
             # duplicate check
-            if JournalEntry.objects.filter(numeroEcriture=numero, date=date).exists():
+            if JournalEntry.objects.filter(owner=user, numeroEcriture=numero, date=date).exists():
                 raise DuplicateJournalEntryError(
                     {'detail': f'Duplicate entry for numeroEcriture {numero} and date {date}.'}
                 )
@@ -248,7 +252,7 @@ class BulkImportSerializer(serializers.Serializer):
 
             tlines = []
             for ln in entry.get('lines', []):
-                account = resolve_account(ln.get('accountNumber'))
+                account = resolve_account(ln.get('accountNumber'), user)
                 if account is None:
                     raise serializers.ValidationError(
                         {'account': f"Compte introuvable : {ln.get('accountNumber') or '(vide)'}."}

@@ -40,6 +40,13 @@ def create_journal_entry(validated_data, user=None):
                     except (Account.DoesNotExist, KeyError):
                         raise serializers.ValidationError({"account": f"Account {line.get('accountNumber')} not found."})
 
+            # Le compte vient d'un identifiant fourni par le client : sa propriété
+            # doit être vérifiée, sinon n'importe quel compte reste rattachable.
+            if user is not None and account.owner_id != user.id:
+                raise serializers.ValidationError(
+                    {"account": f"Account {account.numero} does not belong to this user."}
+                )
+
             tLine = TransactionLine(
                 journal_entry=journal_entry,
                 account=account,
@@ -95,6 +102,11 @@ def update_journal_entry(instance, validated_data, user=None):
                         account = Account.objects.get(numero=line["accountNumber"])
                     except (Account.DoesNotExist, KeyError):
                         raise serializers.ValidationError({"account": f"Account {line.get('accountNumber')} not found."})
+
+            if user is not None and account.owner_id != user.id:
+                raise serializers.ValidationError(
+                    {"account": f"Account {account.numero} does not belong to this user."}
+                )
 
             tLine = TransactionLine(
                 journal_entry=instance,
